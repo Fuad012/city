@@ -39,14 +39,12 @@ document.addEventListener('pointerdown',function(e){
   if(getComputedStyle(t).position==='static')t.style.position='relative';
   t.appendChild(s);setTimeout(function(){s.remove()},800);
 });
-var hv=$('hv'),sn=$('snd');
-sn.onclick=function(){hv.muted=!hv.muted;if(!hv.muted)hv.play();sn.textContent=hv.muted?'🔇':'🔊'};
 function route(){
   var h=(location.hash||'#home').slice(1);if(!$(h)||!$(h).classList.contains('pg'))h='home';
   document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('on',p.id==h)});
   document.querySelectorAll('.links a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')=='#'+h)});
   $('ln').classList.remove('open');window.scrollTo(0,0);
-  if(h!=='home')hv.pause();else hv.play().catch(function(){});
+  var tv=$('tv');if(h!=='home'&&tv)tv.pause();
   document.querySelectorAll('#'+h+' .rv').forEach(function(e){IO.observe(e)});
 }
 window.addEventListener('hashchange',route);route();
@@ -56,13 +54,21 @@ var AV={booked:{},units:DB.def.units},SEL={a:null,b:null},UID=null;
 var CAL=Cal($('cal'),{bk:function(){return AV.booked},sel:function(){return SEL},pick:pick});
 function unit(id){return AV.units.filter(function(u){return u.id==id})[0]}
 function rtext(u){var r=u.rooms||1;return r>=3?'All 3 bedrooms, the whole compound':r+' bedroom'+(r>1?'s':'')+'. The other '+(3-r)+' room'+(3-r>1?'s are':' is')+' locked for your privacy'}
+var UIMG={studio:P(1),'1br':P(2),'2br':P(58),'3br':P(31)};
+var UDESC={studio:'A cosy, self-contained space, ideal for a solo getaway or a quick stay, with access to every City Nest facility.',
+ '1br':'A beautifully furnished bedroom with ambient lighting, plus the lounge, modern kitchen and all our facilities.',
+ '2br':'Two furnished bedrooms, ideal for friends or family, with the elegant lounge, kitchen and games to enjoy.',
+ '3br':'The whole compound: three bedrooms, the lounge, kitchen and games lounge, with complete privacy for your group.'};
+function ucard(u,full){
+  return '<div class="gl rc hov rv"><img src="'+(UIMG[u.id]||P(29))+'" alt="'+esc(u.name)+'" loading="lazy"><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3><div class="pr">'+money(u.price)+'</div><p>per night</p>'+(full&&UDESC[u.id]?'<p class="ds">'+esc(UDESC[u.id])+'</p>':'')+'<p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div></div>';
+}
 function units(){
-  var card=function(u,home){return '<div class="gl rc hov rv"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3><div class="pr">'+money(u.price)+'</div><p>per night</p><p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div>'};
-  $('rg').innerHTML=AV.units.map(function(u){return card(u)}).join('');
-  $('hr').innerHTML=AV.units.map(function(u){return card(u)}).join('');
+  $('rg').innerHTML=AV.units.map(function(u){return ucard(u,false)}).join('');
+  $('hr').innerHTML=AV.units.map(function(u){return ucard(u,false)}).join('');
+  $('ag2').innerHTML=AV.units.map(function(u){return ucard(u,true)}).join('');
   var opts=AV.units.filter(function(u){return u.available}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+' ('+money(u.price)+')</option>'}).join('');
   ['au','u'].forEach(function(id){var s=$(id),v=UID||s.value;s.innerHTML=opts;if(v&&unit(v)&&unit(v).available)s.value=v});
-  document.querySelectorAll('#rg .rv,#hr .rv').forEach(function(e){e.classList.add('v')});
+  document.querySelectorAll('#rg .rv,#hr .rv,#ag2 .rv').forEach(function(e){e.classList.add('v')});
   total();
 }
 document.addEventListener('click',function(e){var id=e.target.dataset&&e.target.dataset.pick;if(!id)return;UID=id;$('au').value=id;$('u').value=id;location.hash='#availability'});
