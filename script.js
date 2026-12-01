@@ -59,8 +59,10 @@ var UDESC={studio:'A cosy, self-contained space, ideal for a solo getaway or a q
  '1br':'A beautifully furnished bedroom with ambient lighting, plus the lounge, modern kitchen and all our facilities.',
  '2br':'Two furnished bedrooms, ideal for friends or family, with the elegant lounge, kitchen and games to enjoy.',
  '3br':'The whole compound: three bedrooms, the lounge, kitchen and games lounge, with complete privacy for your group.'};
+var IMGOV={},WATCH={};
+function watchImgs(){AV.units.forEach(function(u){if(WATCH[u.id])return;WATCH[u.id]=1;DB.watchImg(u.id,function(uri){if(uri)IMGOV[u.id]=uri;else delete IMGOV[u.id];units()})})}
 function ucard(u,full){
-  return '<div class="gl rc hov rv"><img src="'+(UIMG[u.id]||P(29))+'" alt="'+esc(u.name)+'" loading="lazy"><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3><div class="pr">'+money(u.price)+'</div><p>per night</p>'+(full&&UDESC[u.id]?'<p class="ds">'+esc(UDESC[u.id])+'</p>':'')+'<p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div></div>';
+  return '<div class="gl rc hov rv"><img src="'+(IMGOV[u.id]||UIMG[u.id]||P(29))+'" alt="'+esc(u.name)+'" loading="lazy"><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3><div class="pr">'+money(u.price).replace('₦','<span>₦</span>')+'</div><p>per night</p>'+(full&&UDESC[u.id]?'<p class="ds">'+esc(UDESC[u.id])+'</p>':'')+'<p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div></div>';
 }
 function units(){
   $('rg').innerHTML=AV.units.map(function(u){return ucard(u,false)}).join('');
@@ -95,7 +97,7 @@ $('gobook').onclick=function(){
 function apply(d){
   AV.booked=expand(d);
   AV.units=(d.units&&d.units.length)?d.units:DB.def.units;
-  CAL.render();units();
+  CAL.render();units();watchImgs();
 }
 DB.load().then(apply);units();
 $('f').addEventListener('submit',function(e){

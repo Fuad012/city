@@ -1,11 +1,21 @@
 /* Owner panel (route #admin). Live mode: Firebase login. Demo mode: password "citynest", saves in this browser only. */
 var AD=null,ACAL=null;
 function ashow(on){$('an').style.display=on?'none':'block';$('apn').style.display=on?'block':'none'}
+function ucur(u){return AD.img[u.id]!==undefined?(AD.img[u.id]||UIMG[u.id]):(IMGOV[u.id]||UIMG[u.id])}
 function arows(){
   $('arows').innerHTML=AD.units.map(function(u,i){
-    return '<div class="ar"><b style="position:relative">'+esc(u.name)+'</b><input type="number" min="0" step="1000" data-i="'+i+'" data-k="price" value="'+esc(u.price)+'" aria-label="Price per night"><label style="font-size:.85rem;position:relative"><input type="checkbox" data-i="'+i+'" data-k="available" style="width:auto"'+(u.available?' checked':'')+'> Available</label></div>';
+    var ov=AD.img[u.id]!==undefined?AD.img[u.id]:IMGOV[u.id];
+    return '<div class="ar"><div class="th"><img src="'+esc(ucur(u))+'" alt=""></div><b style="position:relative">'+esc(u.name)+'</b><input type="number" min="0" step="1000" data-i="'+i+'" data-k="price" value="'+esc(u.price)+'" aria-label="Price per night"><label style="font-size:.85rem;position:relative"><input type="checkbox" data-i="'+i+'" data-k="available" style="width:auto"'+(u.available?' checked':'')+'> Available</label><div class="up"><label class="btn d">Change photo<input type="file" accept="image/*" data-up="'+i+'" hidden></label>'+(ov?'<button type="button" class="btn d" data-rs="'+i+'">Use original photo</button>':'')+'</div></div>';
   }).join('');
   $('bu').innerHTML=AD.units.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('');
+}
+function shrink(f,cb){
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var w=Math.min(720,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+    var q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>150000&&q>.35){q-=.08;u=c.toDataURL('image/jpeg',q)}
+    cb(u.length>230000?null:u)};im.onerror=function(){cb(null)};im.src=r.result};
+  r.onerror=function(){cb(null)};r.readAsDataURL(f);
 }
 function bls(){
   AD.bookings.sort(function(a,b){return a.from<b.from?-1:1});
@@ -19,7 +29,7 @@ function aview(){ACAL.render();arows();bls()}
 function astart(){
   ashow(true);
   DB.load().then(function(d){
-    AD={blocked:(d.blocked||[]).slice(),bookings:JSON.parse(JSON.stringify(d.bookings||[])),units:JSON.parse(JSON.stringify((d.units&&d.units.length)?d.units:DB.def.units))};
+    AD={img:{},blocked:(d.blocked||[]).slice(),bookings:JSON.parse(JSON.stringify(d.bookings||[])),units:JSON.parse(JSON.stringify((d.units&&d.units.length)?d.units:DB.def.units))};
     if(!ACAL)ACAL=Cal($('acal'),{admin:true,bk:function(){return expand(AD)},sel:function(){return {}},pick:function(s){
       var inb=AD.bookings.some(function(b){return s>=b.from&&s<b.to});
       if(inb){alert('This night belongs to a booking. Remove the booking below to free it.');return}
@@ -54,8 +64,11 @@ $('badd').onclick=function(){
   AD.bookings.push({id:'b'+Date.now(),type:$('bu').value,from:f,to:t});aview();
 };
 $('bls').addEventListener('click',function(e){var i=e.target.dataset.bx;if(i==null)return;AD.bookings.splice(+i,1);aview()});
+$('arows').addEventListener('change',function(e){var t=e.target;if(t.dataset.up==null)return;var f=t.files[0];if(!f)return;
+  shrink(f,function(uri){if(!uri){alert('Could not use that image. Please try a different photo.');return}AD.img[AD.units[+t.dataset.up].id]=uri;arows()})});
+$('arows').addEventListener('click',function(e){var r=e.target.dataset.rs;if(r==null)return;AD.img[AD.units[+r].id]=null;arows()});
 $('arows').addEventListener('input',function(e){var t=e.target,i=t.dataset.i;if(i==null)return;AD.units[i][t.dataset.k]=t.type==='checkbox'?t.checked:(+t.value||0)});
 $('asave').onclick=function(){
   var m=$('amsg');m.textContent='Saving...';
-  DB.save({blocked:AD.blocked.slice().sort(),bookings:AD.bookings,units:AD.units}).then(function(){m.textContent='Saved ✓ The website is updated.'}).catch(function(){m.textContent='Could not save. Check your connection and login.'});
+  DB.save({blocked:AD.blocked.slice().sort(),bookings:AD.bookings,units:AD.units}).then(function(){return Promise.all(Object.keys(AD.img).map(function(id){return DB.setImg(id,AD.img[id]).then(function(){if(AD.img[id])IMGOV[id]=AD.img[id];else delete IMGOV[id]})}))}).then(function(){AD.img={};units();arows();m.textContent='Saved ✓ The website is updated.'}).catch(function(){m.textContent='Could not save. Check your connection and login.'});
 };

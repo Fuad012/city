@@ -16,5 +16,14 @@ var DB=(function(){
     try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}
     return Promise.resolve();
   }
-  return {live:live,load:load,save:save,auth:auth,def:def};
+  function watchImg(id,cb){
+    if(live){fs.doc('site/img_'+id).onSnapshot(function(s){cb(s.exists?s.data().img:null)},function(){cb(null)});return}
+    try{cb(localStorage.getItem('cn_img_'+id))}catch(e){cb(null)}
+  }
+  function setImg(id,uri){
+    if(live)return uri?fs.doc('site/img_'+id).set({img:uri}):fs.doc('site/img_'+id).delete();
+    try{if(uri)localStorage.setItem('cn_img_'+id,uri);else localStorage.removeItem('cn_img_'+id)}catch(e){return Promise.reject(e)}
+    return Promise.resolve();
+  }
+  return {live:live,load:load,save:save,auth:auth,def:def,watchImg:watchImg,setImg:setImg};
 })();
