@@ -79,11 +79,8 @@ document.addEventListener('click',function(e){var id=e.target.dataset&&e.target.
 $('au').onchange=function(){UID=this.value;$('u').value=this.value;total()};
 $('u').onchange=function(){UID=this.value;$('au').value=this.value;total()};
 function nts(a,b){return Math.round((parse(b)-parse(a))/864e5)}
-function total(){
-  var u=unit($('u').value),a=$('a').value,b=$('b').value;
-  $('tot').textContent=(u&&u.price&&a&&b&&b>a)?nts(a,b)+' night(s) × '+money(u.price)+' = '+money(nts(a,b)*u.price)+'  +  '+money(CAUTION)+' refundable caution fee':'';
-}
-$('a').onchange=$('b').onchange=total;
+function total(){if(window.bfTotal)bfTotal()}
+
 function pick(s){
   if(AV.booked[s])return;
   if(!SEL.a||SEL.b||s<=SEL.a){SEL={a:s,b:null}}
@@ -94,19 +91,11 @@ function pick(s){
 }
 $('gobook').onclick=function(){
   if(!SEL.b){toast('Please choose a check-in and a check-out date first.');return}
-  $('a').value=SEL.a;$('b').value=SEL.b;$('u').value=$('au').value;total();location.hash='#book';
+  bfSet(SEL.a,SEL.b,$('au').value);location.hash='#book';
 };
 function apply(d){
   AV.booked=expand(d);
   AV.units=(d.units&&d.units.length)?d.units:DB.def.units;
-  CAL.render();units();watchImgs();
+  CAL.render();if(window.BCAL)BCAL.render();units();watchImgs();
 }
 DB.load().then(apply);units();
-$('f').addEventListener('submit',function(e){
-  e.preventDefault();
-  var a=$('a').value,b=$('b').value,u=unit($('u').value);
-  if(!u){toast('Please choose an apartment type.');return}
-  if(a&&b&&(b<=a||!free(AV.booked,a,b))){toast('Sorry, those dates are not available. Please check the Availability page.');return}
-  var m='Hello City Nest, I would like to book.\nName: '+($('n').value||'-')+'\nPhone: '+($('p').value||'-')+'\nApartment: '+u.name+' ('+money(u.price)+'/night)\nCheck-in: '+(a||'-')+'\nCheck-out: '+(b||'-')+(a&&b?'\nNights: '+nts(a,b)+'\nEstimated total: '+money(nts(a,b)*u.price)+' + '+money(CAUTION)+' refundable caution fee':'')+'\nGuests: '+($('g').value||'-')+'\nNote: '+($('m').value||'-');
-  window.open('https://wa.me/2349067870343?text='+encodeURIComponent(m),'_blank');
-});

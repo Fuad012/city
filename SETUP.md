@@ -36,3 +36,35 @@ Open yourdomain.com/#admin, log in, then:
 
 ## Reviews
 Add real Google/Airbnb reviews (with the guest's permission) to reviews.js. The section appears once it has entries.
+
+
+## Connect the booking form to the Google Form
+The booking page asks the same questions as the "Client Registration and Booking Form" and sends the answers to that form.
+1. Open the Google Form editor > the three-dot menu > "Get pre-filled link".
+2. Type a dummy answer in EVERY question (any date for the date questions, pick an option for the choice questions,
+   choose "Other" for the ID type and type anything) and click "Get link".
+3. Paste that link to Claude (or read the `entry.123456789` numbers in it: each one belongs to the question you typed the
+   dummy answer into) and fill them into `GFORM.e` at the top of bookingform.js.
+4. Keep `pageHistory:'0,1'` if the form has two sections (intro page and questions page). Change it if the form has more.
+5. The form must accept responses, must not require sign-in or collect emails automatically, and must not contain a
+   file-upload question (guests upload their ID on the website instead, see below).
+Until every code is filled in, the booking page opens WhatsApp with the guest's details instead of sending to the form.
+If the owner later adds, removes or reorders questions in the Google Form, update the codes.
+
+## Guest ID uploads (Firebase Storage)
+1. Firebase console > Build > Storage > Get started (production mode).
+2. Storage > Rules, paste, then Publish:
+   rules_version = '2';
+   service firebase.storage {
+     match /b/{bucket}/o {
+       match /ids/{file} {
+         allow create: if request.resource.size < 6 * 1024 * 1024
+                       && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+         allow read, delete: if request.auth != null;
+       }
+     }
+   }
+3. Make sure `storageBucket` is in the config you pasted into config.js.
+Guests can upload but not view files. The owner opens them in the Owner Panel > "Guest ID uploads" (after logging in).
+Each Google Form response contains the matching file name inside the ID Number answer.
+ID documents are sensitive personal data: delete old uploads once they are no longer needed.

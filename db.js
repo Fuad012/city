@@ -25,5 +25,11 @@ var DB=(function(){
     try{if(uri)localStorage.setItem('cn_img_'+id,uri);else localStorage.removeItem('cn_img_'+id)}catch(e){return Promise.reject(e)}
     return Promise.resolve();
   }
-  return {live:live,load:load,save:save,auth:auth,def:def,watchImg:watchImg,setImg:setImg};
+  var st=(live&&firebase.storage)?firebase.storage():null;
+  function uploadId(blob,ext){
+    if(!st)return Promise.resolve(null);
+    var name=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+(ext||'jpg');
+    return st.ref('ids/'+name).put(blob).then(function(){return name});
+  }
+  return {live:live,load:load,save:save,auth:auth,def:def,watchImg:watchImg,setImg:setImg,storage:st,uploadId:uploadId};
 })();

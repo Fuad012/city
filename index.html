@@ -54,12 +54,33 @@
 <div class="pg" id="gallery"><div class="ph"><h1>Gallery</h1><p>Tap a photo to view it full size</p></div>
 <section><div class="fl" id="fl"></div><div class="gal" id="gal"></div></section></div>
 
-<div class="pg" id="book"><div class="ph"><h1>Book Your Stay</h1><p>Send your details and we will confirm on WhatsApp</p></div>
-<section><form class="gl" id="f"><div class="r"><input id="n" placeholder="Full name" required><input id="p" placeholder="Phone number" required></div>
-<select id="u" aria-label="Apartment type"></select>
-<div class="r"><input id="a" type="date" aria-label="Check-in"><input id="b" type="date" aria-label="Check-out"></div>
-<div class="r"><input id="g" type="number" min="1" placeholder="Number of guests"><input id="m" placeholder="Special request (optional)"></div>
-<div id="tot"></div><button class="btn" type="submit">Send on WhatsApp</button></form></section></div>
+<div class="pg" id="book"><div class="ph"><h1>Client Registration &amp; Booking</h1><p>Welcome to City Nest Service Apartments. Please complete this form to register your booking.</p></div>
+<section><form class="gl bf" id="f" novalidate>
+<div class="notes"><b>Kindly note:</b><br>• All fields marked with <b style="color:#e5484d">*</b> are required.<br>• A valid means of identification must be provided at check-in.<br>• Payment details, including security deposits, must be confirmed before occupancy.<br>• By submitting this form, you agree to abide by City Nest House Rules throughout your stay.</div>
+<h3>Guest details</h3>
+<div class="fld" id="fl_n"><label for="n">Full Name <b>*</b></label><input id="n" autocomplete="name" placeholder="Your full name"><small class="er" id="er_n"></small></div>
+<div class="fld" id="fl_p"><label for="p">Phone Number <b>*</b></label><div class="ph2"><select id="cc" aria-label="Country code"></select><input id="p" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="e.g. 08012345678"></div><small>Must be at least 11 digits (e.g. 08012345678). Choose your country code.</small><small class="er" id="er_p"></small></div>
+<div class="fld" id="fl_em"><label for="bem">Email Address <b>*</b></label><input id="bem" type="email" autocomplete="email" placeholder="name@example.com"><small>Must end with .com</small><small class="er" id="er_em"></small></div>
+<div class="fld" id="fl_addr"><label for="addr">Residential Address <b>*</b></label><input id="addr" autocomplete="street-address" placeholder="Your home address"><small class="er" id="er_addr"></small></div>
+<div class="fld" id="fl_g"><label for="g">Number of Guest <b>*</b></label><input id="g" type="number" min="1" placeholder="e.g. 2"><small class="er" id="er_g"></small></div>
+<h3>Your stay</h3>
+<div class="fld"><label for="u">Apartment <b>*</b></label><select id="u"></select></div>
+<div class="fld" id="fl_dates"><label>Choose your Check-In and Check-Out dates <b>*</b></label><small>Tap your check-in date, then your check-out date. Red dates are already booked.</small><div class="cal gl" id="bcal" style="margin:6px 0 0;max-width:100%"></div><small class="er" id="er_dates"></small></div>
+<div class="r"><div class="fld"><label for="a">Check-In Date <b>*</b></label><input id="a" readonly placeholder="Select on the calendar"></div><div class="fld"><label for="b">Check-Out Date <b>*</b></label><input id="b" readonly placeholder="Select on the calendar"></div></div>
+<div class="fld"><label for="dur">Duration of Stay <b>*</b></label><input id="dur" readonly placeholder="Calculated from your dates"></div>
+<h3>Identification</h3>
+<div class="fld" id="fl_idt"><label>Type of ID Provided <b>*</b></label><div class="opts" id="idopts"><label class="opt"><input type="radio" name="idt" value="National ID"> National ID</label><label class="opt"><input type="radio" name="idt" value="Driver’s License"> Driver’s License</label><label class="opt"><input type="radio" name="idt" value="Passport"> Passport</label><label class="opt"><input type="radio" name="idt" value="Voter’s Card"> Voter’s Card</label><label class="opt"><input type="radio" name="idt" value="Other"> Other:</label></div><input id="ido" placeholder="Type of ID" style="display:none"><small class="er" id="er_idt"></small></div>
+<div class="fld" id="fl_idn"><label for="idn">ID Number <b>*</b></label><input id="idn" placeholder="Number on your ID"><small class="er" id="er_idn"></small></div>
+<div class="fld" id="fl_idf"><label for="idf">Upload a clear photo of your ID <b>*</b></label><input id="idf" type="file" accept="image/*,application/pdf"><small>Photo or PDF, up to 6 MB. Used only to verify your identity.</small><small class="er" id="er_idf"></small></div>
+<h3>Payment</h3>
+<div class="fld" id="fl_pay"><label for="pay">Payment Information (Total Amount) <b>*</b></label><input id="pay" placeholder="Calculated from your dates"><small id="paynote">Choose your dates to see the total.</small><small class="er" id="er_pay"></small></div>
+<div class="fld" id="fl_pm"><label>Mode of Payment <b>*</b></label><div class="opts"><label class="opt"><input type="radio" name="pm" value="Cash"> Cash</label><label class="opt"><input type="radio" name="pm" value="Transfer"> Transfer</label><label class="opt"><input type="radio" name="pm" value="Card"> Card</label></div><small class="er" id="er_pm"></small></div>
+<div class="fld" id="fl_dep"><label for="dep">Security Deposit <b>*</b></label><input id="dep" value="₦50,000" placeholder="e.g. ₦50,000"><small>The refundable caution fee is ₦50,000.</small><small class="er" id="er_dep"></small></div>
+<h3>Confirmation</h3>
+<div class="fld" id="fl_cf"><label>Do you confirm that all the information provided is correct and that you agree to abide by the City Nest Service Apartment House Rules during your stay? <b>*</b></label><div class="opts"><label class="opt"><input type="radio" name="cf" value="Yes"> Yes</label><label class="opt"><input type="radio" name="cf" value="No"> No</label></div><small class="er" id="er_cf"></small></div>
+<div class="fld" id="fl_sg"><label for="sg">Signature <b>*</b></label><small>In place of your signature, please type your full legal name (Surname, first name and last name).</small><input id="sg" placeholder="e.g. Adeyemi Tunde Samuel"><small class="er" id="er_sg"></small></div>
+<div class="fld" id="fl_dt"><label for="dt">Date <b>*</b></label><input id="dt" type="date"><small class="er" id="er_dt"></small></div>
+<button class="btn" id="bsub" type="submit">Submit Booking</button></form></section></div>
 
 <div class="pg" id="contact"><div class="ph"><h1>Book Your Stay Today</h1><p>We respond swiftly</p></div>
 <section><div class="g">
@@ -79,6 +100,7 @@
 <div class="ap gl"><h3>Add a booking</h3><p style="color:var(--mu);margin-top:0;position:relative">Pick what the guest booked. The rooms they don’t use are locked automatically for those nights.</p>
 <div class="sm"><select id="bu"></select><input id="bf" type="date" aria-label="Check-in"><input id="bt" type="date" aria-label="Check-out"><button class="btn" id="badd" type="button">Add booking</button></div><div id="bls" style="margin-top:16px"></div></div>
 <div class="ap gl"><h3>Apartments &amp; rates</h3><p style="color:var(--mu);margin-top:0;position:relative">Rename apartments, change prices and photos, or add new ones. The website lists them from the highest price to the lowest.</p><div id="arows"></div><button class="btn d" id="aadd" type="button">+ Add apartment</button></div>
+<div class="ap gl"><h3>Guest ID uploads</h3><p style="color:var(--mu);margin-top:0;position:relative">ID photos uploaded by guests through the booking form (Firebase Storage). Only you can open them.</p><button class="btn d" id="idload" type="button">Load ID uploads</button><div id="idlist" style="margin-top:14px;position:relative"></div></div>
 <div style="text-align:center"><button class="btn" id="asave" type="button">Save changes</button><button class="btn d" id="aout" type="button" style="margin-left:8px">Log out</button><p class="msg" id="amsg"></p></div></div></section></div>
 </main>
 
@@ -86,10 +108,12 @@
 <a class="wa" href="https://wa.me/2349067870343">WhatsApp</a>
 <div id="lb"><img alt=""></div>
 <div id="toast" role="status"></div>
+<div class="mod" id="ok"><div class="gl mbox"><div class="tick">✓</div><h2 id="okt">Submitted successfully</h2><p id="okp" style="color:var(--mu)"></p><div id="okb" style="margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="config.js"></script><script src="db.js"></script><script src="calendar.js"></script><script src="reviews.js"></script>
-<script src="script.js"></script><script src="admin.js"></script>
+<script src="script.js"></script><script src="bookingform.js"></script><script src="admin.js"></script>
 </body></html>
