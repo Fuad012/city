@@ -1,4 +1,5 @@
 var $=function(i){return document.getElementById(i)};
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},3400)}
 var CAUTION=50000;
 /* ---------- image groups (files in /images) ---------- */
 function P(n){return 'images/p'+(n<10?'0':'')+n+'.jpg'}
@@ -52,6 +53,7 @@ $('mb').onclick=function(){$('ln').classList.toggle('open')};
 /* ---------- rates, availability, booking ---------- */
 var AV={booked:{},units:DB.def.units},SEL={a:null,b:null},UID=null;
 var CAL=Cal($('cal'),{bk:function(){return AV.booked},sel:function(){return SEL},pick:pick});
+function sorted(){return AV.units.slice().sort(function(a,b){return (b.price||0)-(a.price||0)})}
 function unit(id){return AV.units.filter(function(u){return u.id==id})[0]}
 function rtext(u){var r=u.rooms||1;return r>=3?'All 3 bedrooms, the whole compound':r+' bedroom'+(r>1?'s':'')+'. The other '+(3-r)+' room'+(3-r>1?'s are':' is')+' locked for your privacy'}
 var UIMG={studio:P(1),'1br':P(2),'2br':P(58),'3br':P(31)};
@@ -62,13 +64,13 @@ var UDESC={studio:'A cosy, self-contained space, ideal for a solo getaway or a q
 var IMGOV={},WATCH={};
 function watchImgs(){AV.units.forEach(function(u){if(WATCH[u.id])return;WATCH[u.id]=1;DB.watchImg(u.id,function(uri){if(uri)IMGOV[u.id]=uri;else delete IMGOV[u.id];units()})})}
 function ucard(u,full){
-  return '<div class="gl rc hov rv"><img src="'+(IMGOV[u.id]||UIMG[u.id]||P(29))+'" alt="'+esc(u.name)+'" loading="lazy"><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3><div class="pr">'+money(u.price).replace('₦','<span>₦</span>')+'</div><p>per night</p>'+(full&&UDESC[u.id]?'<p class="ds">'+esc(UDESC[u.id])+'</p>':'')+'<p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div></div>';
+  return '<div class="gl rc hov rv"><img src="'+(IMGOV[u.id]||UIMG[u.id]||P(29))+'" alt="'+esc(u.name)+'" loading="lazy"><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3>'+(u.price?'<div class="pr">'+money(u.price).replace('₦','<span>₦</span>')+'</div><p>per night</p>':'<div class="pr" style="font-size:1.5rem">Ask for price</div>')+((full&&(u.desc||UDESC[u.id]))?'<p class="ds">'+esc(u.desc||UDESC[u.id])+'</p>':'')+'<p>'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check dates</button>':'')+'</div></div>';
 }
 function units(){
-  $('rg').innerHTML=AV.units.map(function(u){return ucard(u,false)}).join('');
-  $('hr').innerHTML=AV.units.map(function(u){return ucard(u,false)}).join('');
-  $('ag2').innerHTML=AV.units.map(function(u){return ucard(u,true)}).join('');
-  var opts=AV.units.filter(function(u){return u.available}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+' ('+money(u.price)+')</option>'}).join('');
+  $('rg').innerHTML=sorted().map(function(u){return ucard(u,false)}).join('');
+  $('hr').innerHTML=sorted().map(function(u){return ucard(u,false)}).join('');
+  $('ag2').innerHTML=sorted().map(function(u){return ucard(u,true)}).join('');
+  var opts=sorted().filter(function(u){return u.available}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+(u.price?' ('+money(u.price)+')':'')+'</option>'}).join('');
   ['au','u'].forEach(function(id){var s=$(id),v=UID||s.value;s.innerHTML=opts;if(v&&unit(v)&&unit(v).available)s.value=v});
   document.querySelectorAll('#rg .rv,#hr .rv,#ag2 .rv').forEach(function(e){e.classList.add('v')});
   total();
@@ -79,19 +81,19 @@ $('u').onchange=function(){UID=this.value;$('au').value=this.value;total()};
 function nts(a,b){return Math.round((parse(b)-parse(a))/864e5)}
 function total(){
   var u=unit($('u').value),a=$('a').value,b=$('b').value;
-  $('tot').textContent=(u&&a&&b&&b>a)?nts(a,b)+' night(s) × '+money(u.price)+' = '+money(nts(a,b)*u.price)+'  +  '+money(CAUTION)+' refundable caution fee':'';
+  $('tot').textContent=(u&&u.price&&a&&b&&b>a)?nts(a,b)+' night(s) × '+money(u.price)+' = '+money(nts(a,b)*u.price)+'  +  '+money(CAUTION)+' refundable caution fee':'';
 }
 $('a').onchange=$('b').onchange=total;
 function pick(s){
   if(AV.booked[s])return;
   if(!SEL.a||SEL.b||s<=SEL.a){SEL={a:s,b:null}}
   else if(free(AV.booked,SEL.a,s)){SEL.b=s}
-  else{alert('Some of those nights are already booked. Please choose different dates.');SEL={a:s,b:null}}
+  else{toast('Some of those nights are already booked. Please choose different dates.');SEL={a:s,b:null}}
   $('smy').textContent=SEL.b?'Check-in '+SEL.a+'  ·  Check-out '+SEL.b+'  ·  '+nts(SEL.a,SEL.b)+' night(s)':'Check-in '+SEL.a+'. Now choose your check-out date.';
   CAL.render();
 }
 $('gobook').onclick=function(){
-  if(!SEL.b){alert('Please choose a check-in and a check-out date first.');return}
+  if(!SEL.b){toast('Please choose a check-in and a check-out date first.');return}
   $('a').value=SEL.a;$('b').value=SEL.b;$('u').value=$('au').value;total();location.hash='#book';
 };
 function apply(d){
@@ -103,8 +105,8 @@ DB.load().then(apply);units();
 $('f').addEventListener('submit',function(e){
   e.preventDefault();
   var a=$('a').value,b=$('b').value,u=unit($('u').value);
-  if(!u){alert('Please choose an apartment type.');return}
-  if(a&&b&&(b<=a||!free(AV.booked,a,b))){alert('Sorry, those dates are not available. Please check the Availability page.');return}
+  if(!u){toast('Please choose an apartment type.');return}
+  if(a&&b&&(b<=a||!free(AV.booked,a,b))){toast('Sorry, those dates are not available. Please check the Availability page.');return}
   var m='Hello City Nest, I would like to book.\nName: '+($('n').value||'-')+'\nPhone: '+($('p').value||'-')+'\nApartment: '+u.name+' ('+money(u.price)+'/night)\nCheck-in: '+(a||'-')+'\nCheck-out: '+(b||'-')+(a&&b?'\nNights: '+nts(a,b)+'\nEstimated total: '+money(nts(a,b)*u.price)+' + '+money(CAUTION)+' refundable caution fee':'')+'\nGuests: '+($('g').value||'-')+'\nNote: '+($('m').value||'-');
   window.open('https://wa.me/2349067870343?text='+encodeURIComponent(m),'_blank');
 });

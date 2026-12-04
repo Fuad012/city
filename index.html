@@ -78,13 +78,14 @@
 <div class="sm"><input id="f1" type="date" aria-label="From"><input id="f2" type="date" aria-label="To"><button class="btn" id="ablk" type="button">Block range</button><button class="btn d" id="aunb" type="button">Free range</button></div></div>
 <div class="ap gl"><h3>Add a booking</h3><p style="color:var(--mu);margin-top:0;position:relative">Pick what the guest booked. The rooms they don’t use are locked automatically for those nights.</p>
 <div class="sm"><select id="bu"></select><input id="bf" type="date" aria-label="Check-in"><input id="bt" type="date" aria-label="Check-out"><button class="btn" id="badd" type="button">Add booking</button></div><div id="bls" style="margin-top:16px"></div></div>
-<div class="ap gl"><h3>Apartments &amp; rates</h3><div id="arows"></div></div>
+<div class="ap gl"><h3>Apartments &amp; rates</h3><p style="color:var(--mu);margin-top:0;position:relative">Rename apartments, change prices and photos, or add new ones. The website lists them from the highest price to the lowest.</p><div id="arows"></div><button class="btn d" id="aadd" type="button">+ Add apartment</button></div>
 <div style="text-align:center"><button class="btn" id="asave" type="button">Save changes</button><button class="btn d" id="aout" type="button" style="margin-left:8px">Log out</button><p class="msg" id="amsg"></p></div></div></section></div>
 </main>
 
 <footer class="gl"><span class="lt"><img src="images/emblem.png" alt="City Nest"></span><p><b>CITY NEST APARTMENT</b></p><p>Comfort. Class. Security. Convenience.</p><p>📍 Laderin, Abeokuta · Check-in 2PM · Check-out 12PM</p><p>+234 906 787 0343 · +234 811 102 2091 · <a href="mailto:info.citynest@gmail.com">info.citynest@gmail.com</a></p><p>@citynestapartment · RC: 7176125</p><p><a href="#admin" style="font-size:.8rem;opacity:.7">Owner login</a></p></footer>
 <a class="wa" href="https://wa.me/2349067870343">WhatsApp</a>
 <div id="lb"><img alt=""></div>
+<div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
