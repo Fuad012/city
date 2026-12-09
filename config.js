@@ -1,4 +1,3 @@
-// FIREBASE SETUP
 window.CN_FIREBASE = {
   apiKey: "AIzaSyB0Kz_1-QQIQDG5a4Gq9pKa_8TZ7Pz9ipY",
   authDomain: "citynest-b73ba.firebaseapp.com",
