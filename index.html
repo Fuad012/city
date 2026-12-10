@@ -11,7 +11,7 @@
 
 <nav class="nav gl"><a class="brand" href="#home"><span class="lt"><img src="images/emblem.png" alt="City Nest logo"></span><span class="bn"><b>CITY NEST</b><small>Relax, Refresh and Recharge</small></span></a>
 <button id="mb" aria-label="Menu">☰</button>
-<div class="links" id="ln"><a href="#home">Home</a><a href="#apartment">Apartment</a><a href="#facilities">Facilities</a><a href="#rates">Rates</a><a href="#availability">Availability</a><a href="#gallery">Gallery</a><a href="#book">Book</a><a href="#contact">Contact</a></div></nav>
+<div class="links" id="ln"><a href="#home">Home</a><a href="#apartment">Apartment</a><a href="#facilities">Facilities</a><a href="#rates">Rates</a><a href="#availability">Availability</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="#book">Book</a><a href="#contact">Contact</a></div></nav>
 
 <main>
 <div class="pg" id="home">
@@ -20,14 +20,14 @@
 <div class="tag">Luxury now in session</div>
 <h1>Welcome to <span>City Nest</span></h1>
 <p>Comfort. Class. Security. Convenience. Everything you need, all in one place, in Laderin, Abeokuta.</p>
-<a class="btn" href="#availability">Check Availability</a><a class="btn o" href="#rates">View Rates</a></div>
+<div class="hb"><a class="btn" href="#listings" id="explore">Explore Apartments</a><a class="btn o" href="#availability">Check Availability</a><a class="btn o" href="#rates">View Rates</a></div></div>
 </header>
+<section id="listings"><div class="t rv"><small>Affordable Luxury Rates</small><h2>Choose Your Stay</h2></div><div class="g" id="hr"></div><p style="text-align:center;margin-top:24px"><a class="btn d" href="#rates">See all rates &amp; policies</a></p></section>
 <div class="mq gl"><div>RELAX ✦ REFRESH ✦ RECHARGE ✦ PS5 ✦ SNOOKER ✦ NETFLIX ✦ 24/7 POWER ✦ SECURITY ✦ LIVE FOOTBALL ✦ AC ALL NIGHT ✦ RELAX ✦ REFRESH ✦ RECHARGE ✦ PS5 ✦ SNOOKER ✦ NETFLIX ✦ 24/7 POWER ✦ SECURITY ✦ LIVE FOOTBALL ✦ AC ALL NIGHT ✦ </div></div>
 <section><div class="t rv"><small>Your nest in the city</small><h2>Affordable Luxury, Fully Private</h2></div>
 <div class="split"><div class="vid gl rv"><video id="tv" controls playsinline preload="metadata" poster="video/poster.jpg"><source src="video/tour.mp4" type="video/mp4"></video><p>Take a video tour of City Nest</p></div><div class="rv gl note"><h3 style="font-size:1.7rem;margin-bottom:12px">Relax, Refresh and Recharge</h3><p style="color:var(--mu)">Step into a bright, modern space with designer lighting, orange-accent lounge chairs, a fully equipped kitchen and beautifully furnished rooms. Add games, Netflix, live football and round-the-clock power, water and security, and every stay feels effortless.</p><a class="btn" href="#apartment">Explore the Apartment</a></div></div></section>
 <section><div class="stats gl rv"><div><b data-n="24">0</b><span>Hours of power &amp; security</span></div><div><b data-n="4">0</b><span>Ways to book, studio to 3 bed</span></div><div><b data-n="14">0</b><span>Premium amenities</span></div><div><b data-n="100">0</b><span>% comfort</span></div></div></section>
-<section><div class="t rv"><small>Affordable Luxury Rates</small><h2>Choose Your Stay</h2></div><div class="g" id="hr"></div><p style="text-align:center;margin-top:24px"><a class="btn d" href="#rates">See all rates &amp; policies</a></p></section>
-<section id="rvs" style="display:none"><div class="t rv"><small>Guest love</small><h2>What Guests Say</h2></div><div class="g" id="rvg"></div></section>
+<section id="rvs"><div class="t rv"><small>Guest love</small><h2>What Guests Say</h2><p id="rvsum" style="color:var(--mu);margin:10px 0 0"></p></div><div class="g" id="rvg"></div><p style="text-align:center;margin-top:24px"><a class="btn" href="#reviews">Leave a Review</a> <a class="btn d" href="#reviews" style="margin-left:6px">Read All Reviews</a></p></section>
 <section><div class="cta gl rv"><h2>Ready for a stay you’ll remember?</h2><a class="btn" href="#availability">Reserve Now</a></div></section>
 </div>
 
@@ -47,12 +47,22 @@
 <div class="pg" id="availability"><div class="ph"><h1>Availability</h1><p>Choose your apartment, then your check-in and check-out dates</p></div>
 <section><div class="sm" style="max-width:440px;margin:0 auto 20px"><select id="au" aria-label="Apartment type"></select></div>
 <div class="cal gl" id="cal"></div>
-<div class="lg"><span><i style="background:rgba(31,184,106,.5)"></i>Available</span><span><i style="background:rgba(229,72,77,.6)"></i>Booked</span><span><i style="background:var(--or)"></i>Your dates</span></div>
+<div class="lg"><span><i style="background:rgba(31,184,106,.5)"></i>Available</span><span><i style="background:rgba(229,72,77,.6)"></i>Booked</span><span><i style="background:#ffd43b"></i>Your dates</span></div>
 <p id="smy" style="text-align:center;margin:18px 0 0;color:var(--mu)">Tap a check-in date, then a check-out date.</p>
 <div style="text-align:center;margin-top:14px"><button class="btn" id="gobook" type="button">Book These Dates</button></div></section></div>
 
 <div class="pg" id="gallery"><div class="ph"><h1>Gallery</h1><p>Tap a photo to view it full size</p></div>
 <section><div class="fl" id="fl"></div><div class="gal" id="gal"></div></section></div>
+
+<div class="pg" id="reviews"><div class="ph"><h1>Guest Reviews</h1><p>Share your experience at City Nest. Your review appears on the website straight away.</p></div>
+<section><div class="split" style="align-items:start">
+<form class="gl bf" id="rvf" novalidate style="margin:0;max-width:none"><h3>Leave a review</h3>
+<div class="fld" id="fl_rn"><label for="rn">Your name <b>*</b></label><input id="rn" maxlength="60" placeholder="e.g. Tolu A." autocomplete="name"><small class="er" id="er_rn"></small></div>
+<div class="fld" id="fl_rr"><label>Your rating <b>*</b></label><div class="stars" id="rst" role="radiogroup" aria-label="Rating"><button type="button" class="sb" data-s="1" aria-label="1 star">★</button><button type="button" class="sb" data-s="2" aria-label="2 stars">★</button><button type="button" class="sb" data-s="3" aria-label="3 stars">★</button><button type="button" class="sb" data-s="4" aria-label="4 stars">★</button><button type="button" class="sb" data-s="5" aria-label="5 stars">★</button></div><small class="er" id="er_rr"></small></div>
+<div class="fld" id="fl_rt"><label for="rt">Your review <b>*</b></label><textarea id="rt" rows="5" maxlength="600" placeholder="Tell us about your stay"></textarea><small id="rtc">0 / 600</small><small class="er" id="er_rt"></small></div>
+<input id="rvh" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+<button class="btn" id="rsub" type="submit">Post Review</button></form>
+<div><div class="gl note" id="rsm" style="margin:0 0 16px;max-width:none;text-align:center"></div><div id="rvl" style="display:grid;gap:14px"></div></div></div></section></div>
 
 <div class="pg" id="book"><div class="ph"><h1>Client Registration &amp; Booking</h1><p>Welcome to City Nest Service Apartments. Please complete this form to register your booking.</p></div>
 <section><form class="gl bf" id="f" novalidate>
@@ -68,17 +78,17 @@
 <div class="fld" id="fl_dates"><label>Choose your Check-In and Check-Out dates <b>*</b></label><small>Tap your check-in date, then your check-out date. Red dates are already booked.</small><div class="cal gl" id="bcal" style="margin:6px 0 0;max-width:100%"></div><small class="er" id="er_dates"></small></div>
 <div class="r"><div class="fld"><label for="a">Check-In Date <b>*</b></label><input id="a" readonly placeholder="Select on the calendar"></div><div class="fld"><label for="b">Check-Out Date <b>*</b></label><input id="b" readonly placeholder="Select on the calendar"></div></div>
 <div class="fld"><label for="dur">Duration of Stay <b>*</b></label><input id="dur" readonly placeholder="Calculated from your dates"></div>
+<div class="fld" id="fl_pur"><label>Purpose of Stay <b>*</b></label><div class="opts"><label class="opt"><input type="radio" name="pur" value="Vacation"> Vacation</label><label class="opt"><input type="radio" name="pur" value="Lodging"> Lodging</label><label class="opt"><input type="radio" name="pur" value="Party"> Party</label><label class="opt"><input type="radio" name="pur" value="Others"> Others:</label></div><input id="puro" placeholder="Please tell us the purpose of your stay" style="display:none" maxlength="120"><small class="er" id="er_pur"></small></div>
 <h3>Identification</h3>
 <div class="fld" id="fl_idt"><label>Type of ID Provided <b>*</b></label><div class="opts" id="idopts"><label class="opt"><input type="radio" name="idt" value="National ID"> National ID</label><label class="opt"><input type="radio" name="idt" value="Driver’s License"> Driver’s License</label><label class="opt"><input type="radio" name="idt" value="Passport"> Passport</label><label class="opt"><input type="radio" name="idt" value="Voter’s Card"> Voter’s Card</label><label class="opt"><input type="radio" name="idt" value="Other"> Other:</label></div><input id="ido" placeholder="Type of ID" style="display:none"><small class="er" id="er_idt"></small></div>
 <div class="fld" id="fl_idn"><label for="idn">ID Number <b>*</b></label><input id="idn" placeholder="Number on your ID"><small class="er" id="er_idn"></small></div>
-<div class="fld" id="fl_idf"><label for="idf">Upload a clear photo of your ID <b>*</b></label><input id="idf" type="file" accept="image/*,application/pdf"><small>Photo or PDF, up to 6 MB. Used only to verify your identity.</small><small class="er" id="er_idf"></small></div>
+<div class="fld" id="fl_idf"><label for="idf">Upload a clear photo of your ID <b>*</b></label><input id="idf" type="file" accept="image/*"><small>Take a photo with your phone or choose a picture of your ID. We shrink it automatically and use it only to verify your identity.</small><small class="er" id="er_idf"></small></div>
 <h3>Payment</h3>
 <div class="fld" id="fl_pay"><label for="pay">Payment Information (Total Amount) <b>*</b></label><input id="pay" placeholder="Calculated from your dates"><small id="paynote">Choose your dates to see the total.</small><small class="er" id="er_pay"></small></div>
 <div class="fld" id="fl_pm"><label>Mode of Payment <b>*</b></label><div class="opts"><label class="opt"><input type="radio" name="pm" value="Cash"> Cash</label><label class="opt"><input type="radio" name="pm" value="Transfer"> Transfer</label><label class="opt"><input type="radio" name="pm" value="Card"> Card</label></div><small class="er" id="er_pm"></small></div>
 <div class="fld" id="fl_dep"><label for="dep">Security Deposit <b>*</b></label><input id="dep" value="₦50,000" placeholder="e.g. ₦50,000"><small>The refundable caution fee is ₦50,000.</small><small class="er" id="er_dep"></small></div>
 <h3>Confirmation</h3>
 <div class="fld" id="fl_cf"><label>Do you confirm that all the information provided is correct and that you agree to abide by the City Nest Service Apartment House Rules during your stay? <b>*</b></label><div class="opts"><label class="opt"><input type="radio" name="cf" value="Yes"> Yes</label><label class="opt"><input type="radio" name="cf" value="No"> No</label></div><small class="er" id="er_cf"></small></div>
-<div class="fld" id="fl_sg"><label for="sg">Signature <b>*</b></label><small>In place of your signature, please type your full legal name (Surname, first name and last name).</small><input id="sg" placeholder="e.g. Adeyemi Tunde Samuel"><small class="er" id="er_sg"></small></div>
 <div class="fld" id="fl_dt"><label for="dt">Date <b>*</b></label><input id="dt" type="date"><small class="er" id="er_dt"></small></div>
 <button class="btn" id="bsub" type="submit">Submit Booking</button></form></section></div>
 
@@ -100,20 +110,25 @@
 <div class="ap gl"><h3>Add a booking</h3><p style="color:var(--mu);margin-top:0;position:relative">Pick what the guest booked. The rooms they don’t use are locked automatically for those nights.</p>
 <div class="sm"><select id="bu"></select><input id="bf" type="date" aria-label="Check-in"><input id="bt" type="date" aria-label="Check-out"><button class="btn" id="badd" type="button">Add booking</button></div><div id="bls" style="margin-top:16px"></div></div>
 <div class="ap gl"><h3>Apartments &amp; rates</h3><p style="color:var(--mu);margin-top:0;position:relative">Rename apartments, change prices and photos, or add new ones. The website lists them from the highest price to the lowest.</p><div id="arows"></div><button class="btn d" id="aadd" type="button">+ Add apartment</button></div>
-<div class="ap gl"><h3>Guest ID uploads</h3><p style="color:var(--mu);margin-top:0;position:relative">ID photos uploaded by guests through the booking form (Firebase Storage). Only you can open them.</p><button class="btn d" id="idload" type="button">Load ID uploads</button><div id="idlist" style="margin-top:14px;position:relative"></div></div>
+<div class="ap gl"><h3>Guest reviews</h3><p style="color:var(--mu);margin-top:0;position:relative">Reviews left by guests appear on the website immediately. Delete any you do not want shown (tap Delete twice).</p><div id="rvadm" style="position:relative"></div></div>
+<div class="ap gl"><h3>Guest ID uploads</h3><p style="color:var(--mu);margin-top:0;position:relative">ID photos uploaded by guests through the booking form. Only you can see them. Tap a photo to view it large.</p><button class="btn d" id="idload" type="button">Load ID uploads</button><div id="idlist" style="margin-top:14px;position:relative"></div></div>
 <div style="text-align:center"><button class="btn" id="asave" type="button">Save changes</button><button class="btn d" id="aout" type="button" style="margin-left:8px">Log out</button><p class="msg" id="amsg"></p></div></div></section></div>
 </main>
 
-<footer class="gl"><span class="lt"><img src="images/emblem.png" alt="City Nest"></span><p><b>CITY NEST APARTMENT</b></p><p>Comfort. Class. Security. Convenience.</p><p>📍 Laderin, Abeokuta · Check-in 2PM · Check-out 12PM</p><p>+234 906 787 0343 · +234 811 102 2091 · <a href="mailto:info.citynest@gmail.com">info.citynest@gmail.com</a></p><p>@citynestapartment · RC: 7176125</p><p><a href="#admin" style="font-size:.8rem;opacity:.7">Owner login</a></p></footer>
+<footer class="gl"><span class="lt"><img src="images/emblem.png" alt="City Nest"></span><p><b>CITY NEST APARTMENT</b></p><p>Comfort. Class. Security. Convenience.</p><p>📍 Laderin, Abeokuta · Check-in 2PM · Check-out 12PM</p><p>+234 906 787 0343 · +234 811 102 2091 · <a href="mailto:info.citynest@gmail.com">info.citynest@gmail.com</a></p><p>@citynestapartment · RC: 7176125</p></footer>
 <a class="wa" href="https://wa.me/2349067870343">WhatsApp</a>
 <div id="lb"><img alt=""></div>
+<div class="gv2" id="agal" role="dialog" aria-modal="true" aria-label="Apartment photo gallery" aria-hidden="true">
+<button class="gx" id="gx" type="button" aria-label="Close gallery">✕</button>
+<div class="gtp"><b id="gtt"></b><span id="gct"></span></div>
+<div class="gmain"><button class="gn" id="gprev" type="button" aria-label="Previous photo">‹</button><div class="gst" id="gst"><img id="gimg" alt=""></div><button class="gn" id="gnext" type="button" aria-label="Next photo">›</button></div>
+<div class="gth" id="gth"></div></div>
 <div id="toast" role="status"></div>
 <div class="mod" id="ok"><div class="gl mbox"><div class="tick">✓</div><h2 id="okt">Submitted successfully</h2><p id="okp" style="color:var(--mu)"></p><div id="okb" style="margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="config.js"></script><script src="db.js"></script><script src="calendar.js"></script><script src="reviews.js"></script>
 <script src="script.js"></script><script src="bookingform.js"></script><script src="admin.js"></script>
 </body></html>

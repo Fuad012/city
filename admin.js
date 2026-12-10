@@ -78,15 +78,35 @@ $('asave').onclick=function(){
   AD.units.forEach(function(u){u.name=(u.name||'').trim()||'Apartment'});DB.save({blocked:AD.blocked.slice().sort(),bookings:AD.bookings,units:AD.units}).then(function(){return Promise.all(AD.gone.map(function(id){return DB.setImg(id,null).then(function(){delete IMGOV[id]})}))}).then(function(){return Promise.all(Object.keys(AD.img).map(function(id){return DB.setImg(id,AD.img[id]).then(function(){if(AD.img[id])IMGOV[id]=AD.img[id];else delete IMGOV[id]})}))}).then(function(){AD.img={};AD.gone=[];AD.units.sort(function(x,y){return (y.price||0)-(x.price||0)});AV.units=JSON.parse(JSON.stringify(AD.units));units();arows();m.textContent='Saved ✓ The website is updated.'}).catch(function(){m.textContent='Could not save. Check your connection and login.'});
 };
 
+var OKIMG=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 $('idload').onclick=function(){
   var L=$('idlist');
-  if(!DB.storage){L.textContent='ID uploads appear here once Firebase Storage is connected (see SETUP.md).';return}
+  if(!DB.listIds||!DB.live){L.textContent='ID uploads appear here once Firebase is connected (see SETUP.md).';return}
   L.textContent='Loading...';
-  DB.storage.ref('ids').listAll().then(function(r){
-    if(!r.items.length){L.textContent='No ID uploads yet.';return}
-    return Promise.all(r.items.map(function(it){return it.getDownloadURL().then(function(u){return {n:it.name,u:u}})})).then(function(arr){
-      arr.sort(function(x,y){return x.n<y.n?1:-1});
-      L.innerHTML=arr.map(function(x){var t=new Date(+x.n.split('_')[0]);return '<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.n)+' <small style="color:var(--mu)">('+t.toLocaleString('en-GB')+')</small></a>'}).join('');
-    });
-  }).catch(function(){L.textContent='Could not load ID uploads. Make sure you are logged in and the Storage rules from SETUP.md are published.'});
+  DB.listIds().then(function(a){
+    a=a.filter(function(x){return OKIMG.test(x.img||'')});
+    if(!a.length){L.textContent='No ID uploads yet.';return}
+    L.innerHTML='<div class="idg">'+a.map(function(x){return '<div class="idc"><img src="'+x.img+'" data-big="1" alt="Guest ID"><small>'+(x.at?x.at.toLocaleString('en-GB'):'')+'</small><small>Ref: '+esc(x.id)+'</small><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn d" download="id-'+esc(x.id)+'.jpg" href="'+x.img+'">Download</a><button class="btn d" type="button" data-del="'+esc(x.id)+'">Delete</button></div></div>'}).join('')+'</div>';
+  }).catch(function(){L.textContent='Could not load ID uploads. Make sure you are logged in and the rules from SETUP.md are published.'});
 };
+$('idlist').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.dataset.big){$('lb').firstChild.src=t.src;$('lb').classList.add('on');return}
+  if(t.dataset.del){
+    if(t.dataset.arm){DB.deleteId(t.dataset.del).then(function(){toast('ID photo deleted.');$('idload').click()}).catch(function(){toast('Could not delete it.')});return}
+    t.dataset.arm='1';t.textContent='Tap again to delete';setTimeout(function(){t.dataset.arm='';t.textContent='Delete'},3500);
+  }
+});
+
+/* ---- guest reviews: owner can delete ---- */
+function renderRvAdmin(){
+  var L=$('rvadm');if(!L)return;
+  if(!RV.length){L.innerHTML='<p style="color:var(--mu);margin:0">No guest reviews yet.</p>';return}
+  L.innerHTML=RV.map(function(r){return '<div class="bl2 gl"><span style="position:relative"><b style="color:#ffb400">'+stars(r.rating)+'</b> '+esc(r.name)+' <small style="color:var(--mu)">'+rdate(r.at)+'</small><br><small>'+esc(r.text)+'</small></span><button class="btn d" type="button" data-rdel="'+esc(r.id)+'" style="padding:8px 14px;flex:none">Delete</button></div>'}).join('');
+}
+$('rvadm').addEventListener('click',function(e){
+  var t=e.target,id=t.dataset.rdel;if(!id)return;
+  if(t.dataset.arm){DB.deleteReview(id).then(function(){toast('Review deleted.')}).catch(function(){toast('Could not delete the review.')});return}
+  t.dataset.arm='1';t.textContent='Tap again to delete';setTimeout(function(){if(t.isConnected){t.dataset.arm='';t.textContent='Delete'}},3500);
+});
+renderRvAdmin();

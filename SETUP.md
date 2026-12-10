@@ -19,6 +19,22 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null;
     }
+    match /reviews/{doc} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name','rating','text','at'])
+                    && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+                    && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 600
+                    && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+                    && request.resource.data.at == request.time;
+      allow delete: if request.auth != null;
+    }
+    match /ids/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(['img','at'])
+                    && request.resource.data.img is string
+                    && request.resource.data.img.size() < 800000
+                    && request.resource.data.at == request.time;
+      allow read, delete: if request.auth != null;
+    }
   }
 }
 
@@ -47,24 +63,19 @@ The booking page asks the same questions as the "Client Registration and Booking
    dummy answer into) and fill them into `GFORM.e` at the top of bookingform.js.
 4. Keep `pageHistory:'0,1'` if the form has two sections (intro page and questions page). Change it if the form has more.
 5. The form must accept responses, must not require sign-in or collect emails automatically, and must not contain a
-   file-upload question (guests upload their ID on the website instead, see below).
+   file-upload question (guests upload their ID photo on the website instead; see below).
 Until every code is filled in, the booking page opens WhatsApp with the guest's details instead of sending to the form.
 If the owner later adds, removes or reorders questions in the Google Form, update the codes.
 
-## Guest ID uploads (Firebase Storage)
-1. Firebase console > Build > Storage > Get started (production mode).
-2. Storage > Rules, paste, then Publish:
-   rules_version = '2';
-   service firebase.storage {
-     match /b/{bucket}/o {
-       match /ids/{file} {
-         allow create: if request.resource.size < 6 * 1024 * 1024
-                       && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
-         allow read, delete: if request.auth != null;
-       }
-     }
-   }
-3. Make sure `storageBucket` is in the config you pasted into config.js.
-Guests can upload but not view files. The owner opens them in the Owner Panel > "Guest ID uploads" (after logging in).
-Each Google Form response contains the matching file name inside the ID Number answer.
+## Guest ID uploads
+Nothing extra to set up. The booking form shrinks the guest's ID photo and saves it in the same Firestore database
+(collection "ids") using the rules in step 2. Guests can add a photo but cannot read any. Only the logged-in owner can
+see them: Owner Panel > "Guest ID uploads" > Load ID uploads (tap a photo to enlarge, Download, or Delete).
+No billing card and no Firebase Storage are needed. The free Firestore plan holds roughly 2,000 ID photos.
+Each Google Form response contains the matching "ID photo ref" inside the ID Number answer.
 ID documents are sensitive personal data: delete old uploads once they are no longer needed.
+
+## Guest reviews
+Guests post reviews on the Reviews page (name, star rating, comment). They are saved in Firestore (collection "reviews")
+and appear on the website immediately. The rules above let anyone read and post a review, and only the logged-in owner can
+delete one: Owner Panel > "Guest reviews" > Delete. Reviews from Google or Airbnb that the owner wants to add by hand go in reviews.js.

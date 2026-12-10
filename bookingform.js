@@ -4,9 +4,9 @@
 var GFORM={
   action:'https://docs.google.com/forms/d/e/1FAIpQLSeOWuhjsK1VTJSLRGnOXbQmNr0lpu3lsnki-cDJ0xmkJp4sKg/formResponse',
   pageHistory:'0,1',   // sections the guest passes through in the Google Form (intro page, questions page)
-  e:{name:'',phone:'',email:'',address:'',guests:'',checkin:'',checkout:'',duration:'',idtype:'',idnum:'',payment:'',mode:'',deposit:'',confirm:'',signature:'',date:''}
+  e:{name:'',phone:'',email:'',address:'',guests:'',checkin:'',checkout:'',duration:'',idtype:'',idnum:'',payment:'',mode:'',deposit:'',confirm:'',date:'',purpose:''}  /* purpose is optional: add a 'Purpose of Stay' question to the Google Form and paste its entry code here */
 };
-function gReady(){return Object.keys(GFORM.e).every(function(k){return !!GFORM.e[k]})}
+function gReady(){return Object.keys(GFORM.e).every(function(k){return k==='purpose'||!!GFORM.e[k]})}
 var CODES=[['Nigeria','+234'],['Ghana','+233'],['United Kingdom','+44'],['United States / Canada','+1'],['South Africa','+27'],['Kenya','+254'],['Cameroon','+237'],['Benin','+229'],['Togo','+228'],['Senegal','+221'],['Côte d’Ivoire','+225'],['Ethiopia','+251'],['Egypt','+20'],['United Arab Emirates','+971'],['Saudi Arabia','+966'],['Qatar','+974'],['Turkey','+90'],['India','+91'],['China','+86'],['Germany','+49'],['France','+33'],['Italy','+39'],['Spain','+34'],['Netherlands','+31'],['Ireland','+353'],['Brazil','+55'],['Australia','+61']];
 $('cc').innerHTML=CODES.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' ('+c[1]+')</option>'}).join('');
 var BS={a:null,b:null};
@@ -32,6 +32,8 @@ function bfTotal(){
   else{$('pay').value='';$('paynote').textContent='Choose your dates to see the total.'}
 }
 $('dt').value=ds(new Date());
+document.querySelectorAll('input[name=pur]').forEach(function(r){r.onchange=function(){$('puro').style.display=(this.value==='Others')?'block':'none';clr('pur')}});
+$('puro').addEventListener('input',function(){clr('pur')});
 document.querySelectorAll('input[name=idt]').forEach(function(r){r.onchange=function(){$('ido').style.display=(this.value==='Other')?'block':'none';clr('idt')}});
 /* ---- validation ---- */
 function rv(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
@@ -54,30 +56,22 @@ function validate(){
   if(!V('idn'))bad(E,'idn','Please enter your ID number.');
   var f=$('idf').files[0];
   if(!f)bad(E,'idf','Please upload a clear photo of your ID.');
-  else if(!/^image\/|application\/pdf/.test(f.type))bad(E,'idf','Please upload an image or a PDF.');
-  else if(f.size>6*1024*1024)bad(E,'idf','That file is larger than 6 MB.');
+  else if(!/^image\//.test(f.type))bad(E,'idf','Please upload a photo of your ID (JPG or PNG).');
+  else if(f.size>15*1024*1024)bad(E,'idf','That photo is larger than 15 MB.');
+  var pu=rv('pur');
+  if(!pu)bad(E,'pur','Please select the purpose of your stay.');
+  else if(pu==='Others'&&!V('puro'))bad(E,'pur','Please tell us the purpose of your stay.');
   if(!V('pay'))bad(E,'pay','Payment information (total amount) is required.');
   if(!rv('pm'))bad(E,'pm','Please select a mode of payment.');
   if(!V('dep'))bad(E,'dep','Please enter the security deposit.');
   if(!rv('cf'))bad(E,'cf','Please answer this question.');
   else if(rv('cf')==='No')bad(E,'cf','You must confirm and agree to the House Rules to submit.');
-  if(!V('sg'))bad(E,'sg','Please type your full legal name as your signature.');
   if(!V('dt'))bad(E,'dt','Please select the date.');
   return E;
 }
-['n','p','bem','addr','g','idn','pay','dep','sg','dt'].forEach(function(i){var k=i==='bem'?'em':i;$(i).addEventListener('input',function(){clr(k)})});
+['n','p','bem','addr','g','idn','pay','dep','dt'].forEach(function(i){var k=i==='bem'?'em':i;$(i).addEventListener('input',function(){clr(k)})});
 document.querySelectorAll('input[name=pm],input[name=cf]').forEach(function(r){r.onchange=function(){clr(r.name)}});
-$('idf').onchange=function(){clr('idf')};
 /* ---- submit ---- */
-function prep(f){
-  return new Promise(function(res){
-    if(!/^image\//.test(f.type)){res({blob:f,ext:'pdf'});return}
-    var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
-      var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){res({blob:b||f,ext:'jpg'})},'image/jpeg',.85)};
-      im.onerror=function(){res({blob:f,ext:'jpg'})};im.src=r.result};r.onerror=function(){res({blob:f,ext:'jpg'})};r.readAsDataURL(f);
-  });
-}
 function show(t,p,btns){
   $('okt').textContent=t;$('okp').textContent=p;$('okb').innerHTML='';
   btns.forEach(function(b){var e=document.createElement(b.href?'a':'button');e.className='btn'+(b.d?' d':'');e.textContent=b.t;if(b.href){e.href=b.href;e.target='_blank'}else e.onclick=b.fn;$('okb').appendChild(e)});
@@ -85,10 +79,29 @@ function show(t,p,btns){
 }
 function closeOk(){$('ok').classList.remove('on')}
 $('ok').addEventListener('click',function(e){if(e.target===this)closeOk()});
+$('idf').onchange=function(){clr('idf')};
+function prep(f){
+  /* shrink the ID photo to a small JPEG (under ~650 KB) so it fits in one database record */
+  return new Promise(function(res){
+    var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){
+      var m=1600,q=.8,u='';
+      for(var t=0;t<8;t++){
+        var k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);
+        if(u.length<650000)break;
+        if(q>.5)q=Math.max(.5,q-.1);else m=Math.round(m*.8);
+      }
+      res(u.length<760000?u:null)};
+      im.onerror=function(){res(null)};im.src=r.result};
+    r.onerror=function(){res(null)};r.readAsDataURL(f);
+  });
+}
 $('f').addEventListener('submit',function(e){
   e.preventDefault();
   var E=validate(),first=null;
-  ['n','p','em','addr','g','dates','idt','idn','idf','pay','pm','dep','cf','sg','dt'].forEach(function(k){
+  ['n','p','em','addr','g','dates','idt','idn','idf','pur','pay','pm','dep','cf','dt'].forEach(function(k){
     var f=$('fl_'+k);if(!f)return;
     if(E[k]){f.classList.add('bad');$('er_'+k).textContent=E[k];if(!first)first=f}else clr(k)
   });
@@ -97,22 +110,21 @@ $('f').addEventListener('submit',function(e){
 });
 function go(){
   var btn=$('bsub');btn.disabled=true;btn.textContent='Submitting...';
-  var f=$('idf').files[0],ph=V('p').replace(/\D/g,'').replace(/^0/,''),u=unit($('u').value);
+  var ph=V('p').replace(/\D/g,'').replace(/^0/,''),u=unit($('u').value);
   var idt=rv('idt'),phone=$('cc').value+ph;
-  prep(f).then(function(x){return (DB.uploadId?DB.uploadId(x.blob,x.ext):Promise.resolve(null)).catch(function(){return null})}).then(function(ref){
+  prep($('idf').files[0]).then(function(uri){return (DB.uploadId&&uri?DB.uploadId(uri):Promise.resolve(null)).catch(function(err){console.warn('ID upload failed',err);return null})}).then(function(ref){
+    var purTxt=(rv('pur')==='Others')?('Others: '+V('puro')):rv('pur');
     var D={name:V('n'),phone:phone,email:V('bem'),address:V('addr'),guests:V('g'),duration:V('dur'),
-      idtype:idt,idnum:V('idn')+(ref?'  [ID photo file: '+ref+']':''),
-      payment:V('pay')+(u?' ('+u.name+', '+V('dur')+')':''),mode:rv('pm'),deposit:V('dep'),confirm:rv('cf'),signature:V('sg')};
+      idtype:idt,idnum:V('idn')+(ref?'  [ID photo ref: '+ref+']':''),
+      payment:V('pay')+(u?' ('+u.name+', '+V('dur')+(GFORM.e.purpose?'':', Purpose: '+purTxt)+')':''),mode:rv('pm'),deposit:V('dep'),confirm:rv('cf'),purpose:purTxt};
     var done=function(sent){
       btn.disabled=false;btn.textContent='Submit Booking';
-      var needId=!ref;
-      var wa='https://wa.me/2349067870343?text='+encodeURIComponent('Hello City Nest, I have submitted my booking. Name: '+D.name+'. Dates: '+fmt(BS.a)+' to '+fmt(BS.b)+'.'+(needId?' I will send a clear photo of my ID here.':''));
       if(sent){
         show('Submitted successfully','Thank you, '+D.name.split(' ')[0]+'! Your booking registration was received. We will confirm with you shortly on '+phone+'.',
-          [{t:'Close',fn:closeOk}].concat(needId?[{t:'Send my ID on WhatsApp',href:wa,d:true}]:[]));
+          [{t:'Close',fn:closeOk}].concat(ref?[]:[{t:'Send my ID on WhatsApp',href:'https://wa.me/2349067870343?text='+encodeURIComponent('Hello City Nest, I have submitted my booking ('+D.name+'). Here is a clear photo of my ID.'),d:true}]));
         resetForm();
       }else{
-        var m='Hello City Nest, I would like to book.\nName: '+D.name+'\nPhone: '+phone+'\nEmail: '+D.email+'\nApartment: '+(u?u.name:'-')+'\nCheck-in: '+fmt(BS.a)+'\nCheck-out: '+fmt(BS.b)+'\nGuests: '+D.guests+'\nTotal: '+D.payment+'\nPayment: '+D.mode;
+        var m='Hello City Nest, I would like to book.\nName: '+D.name+'\nPhone: '+phone+'\nEmail: '+D.email+'\nApartment: '+(u?u.name:'-')+'\nCheck-in: '+fmt(BS.a)+'\nCheck-out: '+fmt(BS.b)+'\nGuests: '+D.guests+'\nPurpose of stay: '+D.purpose+'\nTotal: '+D.payment+'\nPayment: '+D.mode;
         show('Almost done!','Your details are ready. Tap the button below and press Send in WhatsApp to complete your booking. Please also send a clear photo of your ID there.',
           [{t:'Complete on WhatsApp',href:'https://wa.me/2349067870343?text='+encodeURIComponent(m)},{t:'Close',fn:closeOk,d:true}]);
       }
@@ -120,7 +132,8 @@ function go(){
     if(!gReady()){done(false);return}
     var P=new URLSearchParams(),e=GFORM.e;
     function put(k,v){P.append(e[k],v)}
-    ['name','phone','email','address','guests','duration','idnum','payment','mode','deposit','confirm','signature'].forEach(function(k){put(k,D[k])});
+    ['name','phone','email','address','guests','duration','idnum','payment','mode','deposit','confirm'].forEach(function(k){put(k,D[k])});
+    if(e.purpose)put('purpose',D.purpose);
     if(idt==='Other'){put('idtype','__other_option__');P.append(e.idtype+'.other_option_response',V('ido'))}else put('idtype',idt);
     function pd(k,iso){var p=iso.split('-');P.append(e[k]+'_year',p[0]);P.append(e[k]+'_month',+p[1]);P.append(e[k]+'_day',+p[2])}
     pd('checkin',BS.a);pd('checkout',BS.b);pd('date',V('dt'));
@@ -131,5 +144,5 @@ function go(){
   });
 }
 function resetForm(){
-  $('f').reset();BS={a:null,b:null};bupdate();$('dt').value=ds(new Date());$('dep').value='₦50,000';$('ido').style.display='none';
+  $('f').reset();BS={a:null,b:null};bupdate();$('dt').value=ds(new Date());$('dep').value='₦50,000';$('ido').style.display='none';$('puro').style.display='none';
 }
