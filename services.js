@@ -76,8 +76,9 @@ $('services').innerHTML='<header class="sv-row sv-hero"><div class="sv-m"><video
  '<div class="sv-p"><small>Beyond the stay</small><h1>City Nest Services</h1><p>Car rental, train and airport pickup, catering and laundry. Choose a service, answer a few quick questions and your request goes straight to us on WhatsApp.</p><div class="sv-chips">'+SV.map(function(x){return '<button type="button" data-go="svc-'+x.id+'">'+esc(x.t)+'</button>'}).join('')+'</div></div></header>'+
  '<section class="sv-list">'+SV.map(svRow).join('')+
  '<div class="sv-gx"><div class="t"><small>Our cars</small><h2>A closer look at the Lexus GX 460</h2></div><div class="sv-th">'+GXS.map(function(n){return '<button type="button" data-lb="images/svc-gx-'+n+'.jpg" aria-label="Enlarge photo"><img src="images/svc-gx-'+n+'.jpg" alt="Lexus GX 460 photo" loading="lazy"></button>'}).join('')+'</div></div></section>';
-$('homesv').innerHTML='<div class="t"><small>More than a stay</small><h2>Our Services</h2><p style="color:var(--mu);margin:10px 0 0">Request any service and we reply on WhatsApp.</p></div><div class="svc-g">'+
- SV.map(function(x){return '<article class="svc"><a class="svc-i" href="#services"><img src="'+x.img+'" alt="'+esc(x.t)+'" loading="lazy"></a><div class="svc-b"><h3>'+esc(x.t)+'</h3><p>'+esc(x.s)+'</p><button class="btn" type="button" data-sv="'+x.id+'">Request on WhatsApp</button></div></article>'}).join('')+'</div><p style="text-align:center;margin-top:24px"><a class="btn d" href="#services">See all services</a></p>';
+function svCompact(){return '<div class="svc-h"><b>Other services</b><a href="#services">See all services</a></div><div class="svc-g">'+
+ SV.map(function(x){return '<article class="svc"><a class="svc-i" href="#services"><img src="'+x.img+'" alt="'+esc(x.t)+'" loading="lazy"></a><div class="svc-b"><h3>'+esc(x.t)+'</h3><p>'+esc(x.s)+'</p><button class="btn" type="button" data-sv="'+x.id+'">Request</button></div></article>'}).join('')+'</div>'}
+$('homesv').innerHTML=svCompact();$('aptsv').innerHTML=svCompact();
 /* ---- request form ---- */
 var SVS=null;
 function svField(f){
