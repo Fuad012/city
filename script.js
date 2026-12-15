@@ -28,17 +28,18 @@ $('lb').onclick=function(){this.classList.remove('on')};
 /* ---------- guest reviews ---------- */
 var RV=[],RVS=0;
 function stars(n){n=Math.max(0,Math.min(5,+n||0));return '★'.repeat(n)+'☆'.repeat(5-n)}
+function rinit(n){return (n||'?').trim().charAt(0).toUpperCase()}
 function rdate(d){return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}
 function allReviews(){
-  var st=(typeof REVIEWS!=='undefined'?REVIEWS:[]).map(function(r){return {id:null,name:r.name,rating:r.stars||5,text:r.text,src:r.src,at:null}});
+  var st=(typeof REVIEWS!=='undefined'?REVIEWS:[]).map(function(r){return {id:null,name:r.name,rating:r.stars||0,text:r.text,src:r.src,at:null,reply:r.reply||''}});
   return RV.concat(st);
 }
-function rcard(r){return '<div class="gl rv2 hov rv v"><div class="st">'+stars(r.rating)+'</div><p style="position:relative;margin:8px 0">'+esc(r.text)+'</p><small style="position:relative">'+esc(r.name)+(r.src?' · '+esc(r.src):'')+(r.at?' · '+rdate(r.at):'')+'</small></div>'}
+function rcard(r){return '<div class="gl rv2 hov rv v"><div class="rh"><span class="av">'+esc(rinit(r.name))+'</span><div><b>'+esc(r.name)+'</b><small>'+(r.src?esc(r.src)+' review':'Guest review')+(r.at?' · '+rdate(r.at):'')+'</small></div>'+(r.rating?'<div class="st">'+stars(r.rating)+'</div>':'')+'</div><p class="rtx">'+esc(r.text)+'</p>'+(r.reply?'<div class="rrp"><b>Response from the owner</b> '+esc(r.reply)+'</div>':'')+'</div>'}
 function renderReviews(){
-  var L=allReviews(),n=L.length,avg=n?L.reduce(function(a,r){return a+(+r.rating||0)},0)/n:0;
-  var sum=n?'★ '+avg.toFixed(1)+' average from '+n+' review'+(n>1?'s':''):'No reviews yet. Be the first to share your stay!';
+  var L=allReviews(),n=L.length,Rt=L.filter(function(r){return +r.rating>0}),rn=Rt.length,avg=rn?Rt.reduce(function(a,r){return a+(+r.rating||0)},0)/rn:0;
+  var sum=n?(rn?'★ '+avg.toFixed(1)+' average from '+rn+' rated review'+(rn>1?'s':'')+' · ':'')+n+' guest review'+(n>1?'s':''):'No reviews yet. Be the first to share your stay!';
   $('rvsum').textContent=sum;$('rsm').textContent=sum;
-  $('rvg').innerHTML=n?L.slice(0,3).map(rcard).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">No reviews yet. Be the first to share your stay!</p>';
+  $('rvg').innerHTML=n?L.slice(0,6).map(rcard).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">No reviews yet. Be the first to share your stay!</p>';
   $('rvl').innerHTML=n?L.map(rcard).join(''):'';
 }
 function paintStars(){document.querySelectorAll('#rst .sb').forEach(function(b){b.classList.toggle('on',+b.dataset.s<=RVS)})}
@@ -69,7 +70,7 @@ renderReviews();
 DB.watchReviews(function(a){RV=a;renderReviews();if(window.renderRvAdmin)renderRvAdmin()});
 /* ---------- effects ---------- */
 var IO=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('v');IO.unobserve(x.target);x.target.querySelectorAll('[data-n]').forEach(cnt)}})},{threshold:.12});
-function cnt(el){var t=+el.dataset.n,i=0,s=setInterval(function(){i+=Math.ceil(t/40);if(i>=t){i=t;clearInterval(s)}el.textContent=i},40)}
+function cnt(el){var t=+el.dataset.n,i=0;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=t;return}el.textContent=0;var s=setInterval(function(){i+=Math.ceil(t/40);if(i>=t){i=t;clearInterval(s)}el.textContent=i},40)}
 document.addEventListener('pointerdown',function(e){
   var t=e.target.closest('.btn,.hov');if(!t)return;
   var r=t.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height);
@@ -78,17 +79,18 @@ document.addEventListener('pointerdown',function(e){
   t.appendChild(s);setTimeout(function(){s.remove()},800);
 });
 function route(){
-  var h=(location.hash||'#home').slice(1);if(!$(h)||!$(h).classList.contains('pg'))h='home';
+  var h=(location.hash||'#home').slice(1),uid=null;if(h.indexOf('unit-')===0){uid=h.slice(5);h='unit'}if(!$(h)||!$(h).classList.contains('pg'))h='home';
   document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('on',p.id==h)});
-  document.querySelectorAll('.links a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')=='#'+h)});
-  $('ln').classList.remove('open');window.scrollTo(0,0);
+  document.querySelectorAll('.links a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')=='#'+(h=='unit'?'apartment':h))});
+  $('ln').classList.remove('open');$('mb').setAttribute('aria-expanded','false');window.scrollTo(0,0);document.body.classList.toggle('on-unit',h=='unit');if(window.showUnit)showUnit(h=='unit'?uid:null);
   var tv=$('tv');if(h!=='home'&&tv)tv.pause();
   document.querySelectorAll('#'+h+' .rv').forEach(function(e){IO.observe(e)});
 }
 window.addEventListener('hashchange',route);route();
-$('mb').onclick=function(){$('ln').classList.toggle('open')};
+$('mb').onclick=function(){var o=$('ln').classList.toggle('open');this.setAttribute('aria-expanded',o)};
+window.addEventListener('scroll',function(){document.querySelector('.nav').classList.toggle('sc',window.scrollY>12)},{passive:true});
 /* ---------- rates, availability, booking ---------- */
-var AV={booked:{},units:DB.def.units},SEL={a:null,b:null},UID=null;
+var LOADED=false,AV={booked:{},units:DB.def.units},SEL={a:null,b:null},UID=null;
 var CAL=Cal($('cal'),{bk:function(){return AV.booked},sel:function(){return SEL},pick:pick});
 function sorted(){return AV.units.slice().sort(function(a,b){return (b.price||0)-(a.price||0)})}
 function unit(id){return AV.units.filter(function(u){return u.id==id})[0]}
@@ -109,17 +111,30 @@ var UDESC={studio:'A cosy, self-contained space, ideal for a solo getaway or a q
 var IMGOV={},WATCH={};
 function ugal(u){var base=(UNIT_GALLERY[u.id]||[]).map(P),o=IMGOV[u.id],L=o?[o].concat(base):base;return L.length?L:[P(29)]}
 function watchImgs(){AV.units.forEach(function(u){if(WATCH[u.id])return;WATCH[u.id]=1;DB.watchImg(u.id,function(uri){if(uri)IMGOV[u.id]=uri;else delete IMGOV[u.id];units()})})}
+function ico(n){var P={bed:'<path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7.5" cy="10.5" r="1.8"/>',bath:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 3.5-1.3M7 19l-1 2M17 19l1 2"/>',guest:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.2A6 6 0 0 1 21 20"/>'};return '<svg viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>'}
+function starsvg(n){var o='';for(var i=0;i<n;i++)o+='<svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 18l-6.4 3.6L7 14.5 1.7 9.5l7.2-.9z"/></svg>';return o}
+function ufacts(u){
+  var r=u.rooms||1,o='<li>'+ico('bed')+r+' Bedroom'+(r>1?'s':'')+'</li>';
+  if(+u.baths>0)o+='<li>'+ico('bath')+u.baths+' Bathroom'+(u.baths>1?'s':'')+'</li>';
+  if(+u.guests>0)o+='<li>'+ico('guest')+'Up to '+u.guests+' guests</li>';
+  return o;
+}
+function ucaution(u){return +u.caution>0?+u.caution:CAUTION}
+function urating(u){var r=+u.rating;if(!(r>0&&r<=5))return '';return '<div class="uc-rt"><span class="s" aria-hidden="true">'+starsvg(Math.round(r))+'</span>'+r.toFixed(1)+(+u.reviews>0?' <small>('+u.reviews+' review'+(u.reviews>1?'s':'')+')</small>':'')+'</div>'}
 function ucard(u,full){
-  return '<div class="gl rc hov rv"><div class="cvw" data-gal="'+esc(u.id)+'" role="button" tabindex="0" aria-label="View photos of '+esc(u.name)+'"><img src="'+ugal(u)[0]+'" alt="'+esc(u.name)+'" loading="lazy">'+(ugal(u).length>1?'<span class="cnt">📷 '+ugal(u).length+' photos</span>':'')+'</div><div class="x"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span><h3>'+esc(u.name)+'</h3>'+(u.price?'<div class="pr">'+money(u.price).replace('₦','<span>₦</span>')+'</div><p>per night</p>':'<div class="pr" style="font-size:1.5rem">Ask for price</div>')+((full&&(u.desc||UDESC[u.id]))?'<p class="ds">'+esc(u.desc||UDESC[u.id])+'</p>':'')+'<p class="rt">'+esc(rtext(u))+'</p>'+(u.available?'<button class="btn" data-pick="'+esc(u.id)+'">Check availability</button>':'')+'</div></div>';
+  var href='#unit-'+esc(u.id),d=u.desc||UDESC[u.id]||'';
+  return '<article class="uc'+(full==='cp'?' cp':'')+'"><a class="uc-img" href="'+href+'" aria-label="View '+esc(u.name)+'"><img src="'+ugal(u)[0]+'" alt="'+esc(u.name)+'" loading="lazy"><span class="bd '+(u.available?'y':'n')+'">'+(u.available?'Available':'Currently unavailable')+'</span></a><div class="uc-b">'+urating(u)+'<h3>'+esc(u.name)+'</h3>'+(full!=='cp'&&d?'<p class="uc-d">'+esc(d)+'</p>':'')+'<ul class="uc-f">'+ufacts(u)+'</ul><div class="uc-ft"><div class="uc-p">'+(u.price?'<b>'+money(u.price).replace('₦','<i>₦</i>')+'</b><small>per night</small>':'<b style="font-size:1.4rem">Ask for price</b>')+'</div><div class="uc-c"><small>Refundable caution fee</small><b>'+money(ucaution(u))+'</b></div></div><a class="btn" href="'+href+'">View Apartment</a></div></article>';
 }
 function units(){
-  $('rg').innerHTML=sorted().map(function(u){return ucard(u,false)}).join('');
+  $('rg').innerHTML=sorted().map(function(u){return ucard(u,'cp')}).join('');
   $('hr').innerHTML=sorted().map(function(u){return ucard(u,false)}).join('');
   $('ag2').innerHTML=sorted().map(function(u){return ucard(u,true)}).join('');
+  $('hr').innerHTML=sorted().map(function(u){return ucard(u,true)}).join('');
   var opts=sorted().filter(function(u){return u.available}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+(u.price?' ('+money(u.price)+')':'')+'</option>'}).join('');
   ['au','u'].forEach(function(id){var s=$(id),v=UID||s.value;s.innerHTML=opts;if(v&&unit(v)&&unit(v).available)s.value=v});
   document.querySelectorAll('#rg .rv,#hr .rv,#ag2 .rv').forEach(function(e){e.classList.add('v')});
   total();
+  if(window.onUnits)onUnits();
 }
 document.addEventListener('click',function(e){var id=e.target.dataset&&e.target.dataset.pick;if(!id)return;UID=id;$('au').value=id;$('u').value=id;location.hash='#availability'});
 $('au').onchange=function(){UID=this.value;$('u').value=this.value;total()};
@@ -142,7 +157,7 @@ $('gobook').onclick=function(){
 function apply(d){
   AV.booked=expand(d);
   AV.units=(d.units&&d.units.length)?d.units:DB.def.units;
-  CAL.render();if(window.BCAL)BCAL.render();units();watchImgs();
+  LOADED=true;CAL.render();if(window.BCAL)BCAL.render();if(window.UCAL)UCAL.render();units();watchImgs();
 }
 DB.load().then(apply);units();
 
@@ -157,20 +172,20 @@ function gset(i,instant){
   document.querySelectorAll('#gth img').forEach(function(t,k){var on=(k===i);t.classList.toggle('on',on);if(on&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
   [i+1,i-1].forEach(function(k){var j=(k%n+n)%n;if(j!==i){var p=new Image();p.src=GL.list[j]}});
 }
-function gopen(id){
+function gopen(id,k0){
   var u=unit(id);if(!u)return;
   GL.list=ugal(u);
   $('gtt').textContent=u.name;
   $('agal').classList.toggle('one',GL.list.length<2);
   $('gth').innerHTML=GL.list.length>1?GL.list.map(function(p,k){return '<img src="'+p+'" alt="Photo '+(k+1)+'" data-k="'+k+'" loading="lazy">'}).join(''):'';
   $('agal').classList.add('on');$('agal').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  gset(0,true);$('gx').focus();
+  gset(k0||0,true);$('gx').focus();
 }
 function gclose(){$('agal').classList.remove('on');$('agal').setAttribute('aria-hidden','true');document.body.style.overflow='';$('gimg').removeAttribute('src')}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-gal]');if(t)gopen(t.dataset.gal)});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-gal]');if(t)gopen(t.dataset.gal,+t.dataset.k||0)});
 document.addEventListener('keydown',function(e){
   var t=e.target.closest&&e.target.closest('[data-gal]');
-  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gopen(t.dataset.gal);return}
+  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gopen(t.dataset.gal,+t.dataset.k||0);return}
   if(!$('agal').classList.contains('on'))return;
   if(e.key==='Escape')gclose();
   else if(GL.list.length>1&&e.key==='ArrowRight')gset(GL.i+1);
