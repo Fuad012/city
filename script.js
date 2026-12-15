@@ -35,11 +35,16 @@ function allReviews(){
   return RV.concat(st);
 }
 function rcard(r){return '<div class="gl rv2 hov rv v"><div class="rh"><span class="av">'+esc(rinit(r.name))+'</span><div><b>'+esc(r.name)+'</b><small>'+(r.src?esc(r.src)+' review':'Guest review')+(r.at?' · '+rdate(r.at):'')+'</small></div>'+(r.rating?'<div class="st">'+stars(r.rating)+'</div>':'')+'</div><p class="rtx">'+esc(r.text)+'</p>'+(r.reply?'<div class="rrp"><b>Response from the owner</b> '+esc(r.reply)+'</div>':'')+'</div>'}
+function rmq(L){
+  var half=Math.ceil(L.length/2),rows=[L.slice(0,half),L.slice(half)].filter(function(r){return r.length});
+  return '<div class="rmq">'+rows.map(function(r,i){var c=r.map(rcard).join(''),d=Math.max(30,r.length*6);
+    return '<div class="rmq-r'+(i?' rev':'')+'"><div class="rmq-t" style="--d:'+d+'s">'+c+c+'</div></div>'}).join('')+'</div>';
+}
 function renderReviews(){
   var L=allReviews(),n=L.length,Rt=L.filter(function(r){return +r.rating>0}),rn=Rt.length,avg=rn?Rt.reduce(function(a,r){return a+(+r.rating||0)},0)/rn:0;
   var sum=n?(rn?'★ '+avg.toFixed(1)+' average from '+rn+' rated review'+(rn>1?'s':'')+' · ':'')+n+' guest review'+(n>1?'s':''):'No reviews yet. Be the first to share your stay!';
   $('rvsum').textContent=sum;$('rsm').textContent=sum;
-  $('rvg').innerHTML=n?L.slice(0,6).map(rcard).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">No reviews yet. Be the first to share your stay!</p>';
+  $('rvg').innerHTML=n?rmq(L):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">No reviews yet. Be the first to share your stay!</p>';
   $('rvl').innerHTML=n?L.map(rcard).join(''):'';
 }
 function paintStars(){document.querySelectorAll('#rst .sb').forEach(function(b){b.classList.toggle('on',+b.dataset.s<=RVS)})}
