@@ -17,7 +17,17 @@ function mapHTML(){
   view=M.link||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q));
   return '<div class="mapb gl"><div class="mapi"><small>Our location</small><h3>City Nest Apartment</h3><p class="adr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>'+esc(M.address||'Laderin, Abeokuta')+'</span></p><p>Check-in 2:00 PM · Check-out 12:00 PM</p><div class="row"><a class="btn" href="'+dir+'" target="_blank" rel="noopener">Get Directions</a><a class="btn d" href="'+esc(view)+'" target="_blank" rel="noopener">Open in Google Maps</a></div></div><div class="mapf"><iframe src="'+src+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Map showing the City Nest Apartment location"></iframe><div class="mapfb"><div><h3>Map preview unavailable here</h3><p>This preview cannot load Google Maps. The interactive map shows on your live website.</p><a class="btn" href="'+dir+'" target="_blank" rel="noopener">Get Directions</a></div></div></div></div>';
 }
-['mapHome','mapContact'].forEach(function(id){$(id).innerHTML=mapHTML()});
+var LM=[
+ ['El-Ollam Superstore',1,'Shopping'],['Train Station',5,'Transport'],['Governor\u2019s Office',5,'Government'],
+ ['Olusegun Obasanjo Presidential Library (OOPL)',7,'Landmark'],['Justrite Supermarket',10,'Shopping'],
+ ['Ibara GRA Housing Estate',10,'Neighbourhood'],['FoodCo Akin-Olugbade',14,'Dining'],['Olumo Rock',15,'Landmark']];
+var IDEAL=[['Business travelers','M3 8h18v11H3zM8 8V5h8v3M3 13h18'],['Couples and solo guests','M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],['Long-term stays','M4 11l8-7 8 7v9H4zM10 20v-5h4v5']];
+function lmHTML(){
+  var mx=LM[LM.length-1][1];
+  return '<div class="lm gl"><div class="lm-i"><small>Prime location</small><h3>Everything you need is close by</h3><p>City Nest sits within minutes of shops, the train station, government offices and Abeokuta\u2019s best-known sights. Travel times below are from the apartment.</p><h4>Ideal for</h4><ul class="lm-id">'+IDEAL.map(function(x){return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x[1]+'"/></svg>'+x[0]+'</li>'}).join('')+'</ul><p class="lm-n">A true home away from home.</p></div>'+
+  '<ol class="lm-l">'+LM.map(function(x){return '<li><div class="lm-r"><span class="lm-nm">'+esc(x[0])+'<em>'+x[2]+'</em></span><b>'+x[1]+' min</b></div><span class="lm-b" aria-hidden="true"><i style="width:'+Math.max(6,Math.round(x[1]/mx*100))+'%"></i></span></li>'}).join('')+'</ol></div>';
+}
+['mapHome','mapContact'].forEach(function(id){$(id).innerHTML=mapHTML()+lmHTML()});
 document.addEventListener('securitypolicyviolation',function(e){if(/frame|child/.test(e.violatedDirective||'')){document.querySelectorAll('.mapf').forEach(function(m){m.classList.add('nf')})}});
 /* ---- detail page ---- */
 function ucheck(){return '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}
