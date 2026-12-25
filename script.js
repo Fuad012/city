@@ -16,7 +16,8 @@ var FPH=[["Games Lounge",P(8),"Snooker, table tennis, chess & Jenga"],["Fitness 
 $('fph').innerHTML=FPH.map(function(x){return '<div class="gl pc hov rv"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><div class="x"><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div></div>'}).join('');
 $('fg').innerHTML=FAC.map(function(x){return '<div class="gl fc hov rv"><i>'+x[0]+'</i><h3>'+x[1]+'</h3></div>'}).join('');
 /* gallery */
-var GAL=[];CATS.forEach(function(c){c[2].forEach(function(n){GAL.push([P(n),c[0]])})});
+var EXTRA={living:['ship','wallart'],kit:['kitchen-bar','laundry'],fun:['tabletennis','ps5','ps5-console','chess','ludo','snakes','treadmill'],out:['walkway','parking']};
+var GAL=[];CATS.forEach(function(c){(EXTRA[c[0]]||[]).forEach(function(n){GAL.push(['images/n-'+n+'.jpg',c[0]])});c[2].forEach(function(n){GAL.push([P(n),c[0]])})});
 for(var e=1;e<=7;e++)GAL.push(['images/e'+e+'.jpg','ev']);
 var FL=[['all','All']].concat(CATS.map(function(c){return [c[0],c[1]]})).concat([['ev','Events']]);
 $('fl').innerHTML=FL.map(function(f,i){return '<button data-f="'+f[0]+'"'+(i?'':' class="on"')+'>'+f[1]+'</button>'}).join('');
@@ -88,7 +89,7 @@ function route(){
   document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('on',p.id==h)});
   document.querySelectorAll('.links a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')=='#'+(h=='unit'?'apartment':h))});
   $('ln').classList.remove('open');$('mb').setAttribute('aria-expanded','false');window.scrollTo(0,0);document.body.classList.toggle('on-unit',h=='unit');if(window.showUnit)showUnit(h=='unit'?uid:null);
-  var tv=$('tv');if(h!=='home'&&tv)tv.pause();
+  if(h!=='home')document.querySelectorAll('.tours video').forEach(function(v){v.pause()});
   document.querySelectorAll('#'+h+' .rv').forEach(function(e){IO.observe(e)});
 }
 window.addEventListener('hashchange',route);route();
@@ -209,3 +210,7 @@ $('gst').addEventListener('touchend',function(e){
 },{passive:true});
 /* ---------- "Explore Apartments" smooth scroll ---------- */
 $('explore').addEventListener('click',function(e){e.preventDefault();var l=$('listings');if(l&&l.scrollIntoView)l.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* home: one tour plays at a time, and "View more" opens the matching gallery tab */
+document.querySelectorAll('.tours video').forEach(function(v){v.addEventListener('play',function(){document.querySelectorAll('.tours video').forEach(function(o){if(o!==v)o.pause()})})});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-gf]');if(!a)return;var b=document.querySelector('#fl [data-f="'+a.dataset.gf+'"]');if(b)b.click()});

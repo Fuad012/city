@@ -8,7 +8,9 @@ var SOCIAL=[
  ['x','X','https://x.com/citynestabk?s=11'],
  ['tiktok','TikTok','https://www.tiktok.com/@citynestapartment?_r=1&_t=ZS-9CAlDFWLhwa']];
 function socHTML(){return SOCIAL.map(function(x){return '<a class="'+x[0]+'" href="'+x[2]+'" target="_blank" rel="noopener noreferrer" aria-label="City Nest on '+x[1]+'" title="'+x[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[x[0]]+'"/></svg></a>'}).join('')}
-$('fsoc').innerHTML=socHTML();$('csoc').innerHTML=socHTML();$('yr').textContent=new Date().getFullYear();
+$('fsoc').innerHTML=socHTML();
+var HANDLES={instagram:'@citynest_apartment_abk',facebook:'City Nest on Facebook',youtube:'@citynestapartmentabeokuta',x:'@citynestabk',tiktok:'@citynestapartment'};
+$('hsoc').innerHTML=SOCIAL.map(function(x){return '<a href="'+x[2]+'" target="_blank" rel="noopener noreferrer"><i class="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[x[0]]+'"/></svg></i><span><b>'+x[1]+'</b><small>'+HANDLES[x[0]]+'</small></span></a>'}).join('');$('csoc').innerHTML=socHTML();$('yr').textContent=new Date().getFullYear();
 /* ---- map ---- */
 function mapHTML(){
   var M=window.CN_MAP||{},hasLL=M.lat!=null&&M.lng!=null,q=hasLL?M.lat+','+M.lng+(M.name?'('+M.name+')':''):(M.query||'City Nest Apartment, Laderin, Abeokuta'),
