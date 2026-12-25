@@ -65,7 +65,7 @@ var SV=[
 ];
 function svGet(id){return SV.filter(function(x){return x.id===id})[0]}
 /* ---- page + home section ---- */
-var GXS=[4,2,3,5,6,7,8];
+var GXS=[4,2,5,6,7,8];
 function carList(){return '<div class="sv-cars"><b>Car types and possible models</b><ul>'+CARS.map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.m.join(' · '))+'</li>'}).join('')+'</ul><small>We confirm the exact car and availability on WhatsApp.</small></div>'}
 function svRow(x,i){
   return '<article class="sv-row'+(i%2?' rev':'')+'" id="svc-'+x.id+'"><div class="sv-m"><img src="'+x.img+'" alt="'+esc(x.t)+'" loading="lazy"><span class="sv-tint"></span></div>'+

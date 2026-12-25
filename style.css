@@ -396,7 +396,7 @@ section{max-width:1180px}
  body.on-unit .wa{bottom:96px}
 }
 /* stats on review artwork */
-.rbg{position:relative;max-width:1180px;margin:auto;border-radius:34px;overflow:hidden;aspect-ratio:1672/941;background:#eceaff url(images/review-bg.jpg) center/cover no-repeat;box-shadow:0 30px 70px rgba(58,48,255,.18)}
+.rbg{position:relative;max-width:1180px;margin:auto;border-radius:34px;overflow:hidden;aspect-ratio:1672/941;background:#eceaff;box-shadow:0 30px 70px rgba(58,48,255,.18)}
 .rin{position:absolute;left:19.5%;right:14%;top:42%;bottom:33%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.2vw,16px);align-items:center}
 .rs{text-align:center;min-width:0}
 .rs b{display:block;font-size:clamp(1.15rem,3.3vw,2.7rem);font-weight:900;line-height:1.05;color:var(--blue);letter-spacing:-.03em}

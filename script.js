@@ -4,21 +4,21 @@ var CAUTION=50000;
 /* ---------- image groups (files in /images) ---------- */
 function P(n){return 'images/p'+(n<10?'0':'')+n+'.jpg'}
 var CATS=[
- ['living','Living',[15,26,28,29,30,31,42,46,47,48,50,52]],
- ['bed','Bedrooms',[1,2,4,5,6,7,32,33,35,37,38,39,40,51,56,58,59]],
- ['kit','Kitchen & Dining',[17,18,19,20,41,44,49,54,21,22,43,45,53,57]],
- ['bath','Bathrooms',[10,11,12,13,14,16,36]],
- ['fun','Games & Fitness',[8,9,55,25,34]],
+ ['living','Living',[15,29,30,31,50,52]],
+ ['bed','Bedrooms',[1,2,4,5,6,7,35,37,38,39,40,51,56,58,59]],
+ ['kit','Kitchen & Dining',[17,18,19,20,41,54,21,43,45,57]],
+ ['bath','Bathrooms',[10,11,12,13,36]],
+ ['fun','Games & Fitness',[9,55,25]],
  ['out','Exterior',[0,60]]
 ];
 var FAC=[["🔌","24/7 Electricity: Gen, Nepa or Solar"],["🌐","Free High-Speed WiFi & Netflix"],["🎮","PS5 Gaming Experience"],["🎱","Snooker • Table Tennis • Chess • Jenga"],["🚰","Constant Water Supply"],["🛋️","Elegant Lounge Area"],["🛡️","24/7 Security & Estate Guards"],["🛏️","Beautifully Furnished Rooms"],["🍳","Fully Equipped Modern Kitchen"],["🧺","Washing Machine"],["🏃","Treadmill for Your Fitness Needs"],["🚗","Spacious Parking Space"],["⚽","Watch All Live Football Matches"],["❄️","Air Conditioner assured all night (Gen, Solar or Nepa)"]];
-var FPH=[["Games Lounge",P(8),"Snooker, table tennis, chess & Jenga"],["Fitness Corner",P(55),"Treadmill for your fitness needs"],["Modern Kitchen",P(41),"Fully equipped with modern appliances"],["Laundry",P(25),"Washing machine ready for you"],["Bar & Dining",P(21),"Stylish bar stools and dining space"],["Gated Compound",P(60),"24/7 security, estate guards and parking"]];
+var FPH=[["Games Lounge",P(9),"Snooker, table tennis, chess & Jenga"],["Fitness Corner",P(55),"Treadmill for your fitness needs"],["Modern Kitchen",P(41),"Fully equipped with modern appliances"],["Laundry",P(25),"Washing machine ready for you"],["Bar & Dining",P(21),"Stylish bar stools and dining space"],["Gated Compound",P(60),"24/7 security, estate guards and parking"]];
 $('fph').innerHTML=FPH.map(function(x){return '<div class="gl pc hov rv"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><div class="x"><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div></div>'}).join('');
 $('fg').innerHTML=FAC.map(function(x){return '<div class="gl fc hov rv"><i>'+x[0]+'</i><h3>'+x[1]+'</h3></div>'}).join('');
 /* gallery */
-var EXTRA={living:['ship','wallart'],kit:['kitchen-bar','laundry'],fun:['tabletennis','ps5','ps5-console','chess','ludo','snakes','treadmill'],out:['walkway','parking']};
+var EXTRA={living:['ship','wallart'],kit:['kitchen-bar','laundry'],fun:['tabletennis','ps5','chess','ludo','snakes','treadmill'],out:['walkway','parking']};
 var GAL=[];CATS.forEach(function(c){(EXTRA[c[0]]||[]).forEach(function(n){GAL.push(['images/n-'+n+'.jpg',c[0]])});c[2].forEach(function(n){GAL.push([P(n),c[0]])})});
-for(var e=1;e<=7;e++)GAL.push(['images/e'+e+'.jpg','ev']);
+for(var e=1;e<=7;e++)if(e!==4)GAL.push(['images/e'+e+'.jpg','ev']);
 var FL=[['all','All']].concat(CATS.map(function(c){return [c[0],c[1]]})).concat([['ev','Events']]);
 $('fl').innerHTML=FL.map(function(f,i){return '<button data-f="'+f[0]+'"'+(i?'':' class="on"')+'>'+f[1]+'</button>'}).join('');
 function gal(f){$('gal').innerHTML=GAL.filter(function(g){return f=='all'||g[1]==f}).map(function(g){return '<img src="'+g[0]+'" alt="City Nest photo" loading="lazy" decoding="async">'}).join('')}
