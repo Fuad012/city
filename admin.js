@@ -99,14 +99,94 @@ $('idlist').addEventListener('click',function(e){
 });
 
 /* ---- guest reviews: owner can delete ---- */
-function renderRvAdmin(){
-  var L=$('rvadm');if(!L)return;
-  if(!RV.length){L.innerHTML='<p style="color:var(--mu);margin:0">No guest reviews yet.</p>';return}
-  L.innerHTML=RV.map(function(r){return '<div class="bl2 gl"><span style="position:relative"><b style="color:#ffb400">'+stars(r.rating)+'</b> '+esc(r.name)+' <small style="color:var(--mu)">'+rdate(r.at)+'</small><br><small>'+esc(r.text)+'</small></span><button class="btn d" type="button" data-rdel="'+esc(r.id)+'" style="padding:8px 14px;flex:none">Delete</button></div>'}).join('');
-}
 $('rvadm').addEventListener('click',function(e){
   var t=e.target,id=t.dataset.rdel;if(!id)return;
   if(t.dataset.arm){DB.deleteReview(id).then(function(){toast('Review deleted.')}).catch(function(){toast('Could not delete the review.')});return}
   t.dataset.arm='1';t.textContent='Tap again to delete';setTimeout(function(){if(t.isConnected){t.dataset.arm='';t.textContent='Delete'}},3500);
 });
-renderRvAdmin();
+
+/* ===== v18: owner dashboard ===== */
+var ENQ=[],CT={},ALLRV=[],OWN=false,TAB='dash';
+function $$(s){return document.querySelectorAll(s)}
+function otab(t){TAB=t;document.querySelector('.osave').hidden=!(t==='apt'||t==='cal');$$('#apn .op').forEach(function(p){p.hidden=p.dataset.p!==t});$$('#onav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  if(t==='dash'||t==='stats'||t==='vis')ostats()}
+$('onav').addEventListener('click',function(e){var t=e.target.closest('button');if(t)otab(t.dataset.t)});
+function card(n,l,s){return '<div class="oc gl"><small>'+l+'</small><b>'+n+'</b><span>'+s+'</span></div>'}
+var PN={home:'Home',apartment:'Apartments',services:'Services',facilities:'Facilities',rates:'Rates',availability:'Availability',gallery:'Gallery',reviews:'Reviews',book:'Booking form',contact:'Contact',unit:'Apartment details'};
+function bars(o){var k=Object.keys(o).sort(function(a,b){return o[b]-o[a]}),m=o[k[0]]||1;return k.length?k.map(function(x){return '<div class="ob"><span>'+esc(x)+'</span><i><u style="width:'+Math.round(o[x]/m*100)+'%"></u></i><b>'+o[x]+'</b></div>'}).join(''):'<p>Nothing recorded yet.</p>'}
+function ostats(){
+  if(!OWN)return;var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()-i);days.push(ds(d))}
+  Promise.all([DB.stats(['total'].concat(days.map(function(d){return 'day_'+d}))),DB.live_count()]).then(function(r){
+    var t=r[0][0],avail=AD?AD.units.filter(function(u){return u.available}).length:0,nw=ENQ.filter(function(x){return x.status==='new'}).length;
+    $('ocards').innerHTML=card(r[1],'Website visitors','Live count')+card(t.v||0,'Total visits','All-time')+card(ENQ.length,'Booking enquiries',nw+' new')+card(avail,'Available apartments','Current');
+    var pg={};Object.keys(PN).forEach(function(k){if(t[k])pg[PN[k]]=t[k]});
+    var dv={},de={};days.forEach(function(d,i){var v=r[0][i+1].v||0;if(v)dv[d]=v;var n=ENQ.filter(function(x){return ds(x.at)===d}).length;if(n)de[d]=n});
+    $('opages').innerHTML=bars(pg);$('oenqd').innerHTML=bars(de);
+    var vd=Object.keys(dv).map(function(d){return '<div class="bl2 gl"><span>'+d+'</span><b>'+dv[d]+' visit(s)</b></div>'}).join('');
+    $('ovis').innerHTML=vd||'<p>No visits recorded yet.</p>';
+  }).catch(function(){$('ocards').innerHTML='<p>Could not load figures. Publish the new rules from SETUP.md.</p>'});
+}
+function uname(id){var u=AD&&AD.units.filter(function(x){return x.id==id})[0];return u?u.name:id}
+function wa(p){return String(p).replace(/\D/g,'')}
+function enqRow(x){return '<div class="oe gl"><div><b>'+esc(x.name)+'</b> <em class="s-'+esc(x.status)+'">'+esc(x.status)+'</em><br><small>'+esc(uname(x.unit))+' · '+esc(x.from)+' → '+esc(x.to)+' · '+esc(x.guests)+' guest(s)<br>'+esc(x.total)+' · '+esc(x.purpose)+'<br>'+esc(x.phone)+' · '+esc(x.email)+(x.idRef?'<br>ID ref: '+esc(x.idRef):'')+'</small></div><div class="ox">'+
+  (x.status!=='confirmed'?'<button class="btn" data-en="confirmed" data-id="'+esc(x.id)+'">Confirm and block dates</button>':'')+(x.status==='new'?'<button class="btn d" data-en="declined" data-id="'+esc(x.id)+'">Decline</button>':'')+'<a class="btn d" target="_blank" rel="noopener" href="https://wa.me/'+wa(x.phone)+'">WhatsApp</a><button class="btn d" data-en="" data-id="'+esc(x.id)+'">Delete</button></div></div>'}
+function penq(){
+  $('oenq').innerHTML=ENQ.length?ENQ.map(enqRow).join(''):'<p>No booking enquiries yet.</p>';
+  $('orecent').innerHTML=ENQ.slice(0,3).map(function(x){return '<div class="bl2 gl"><span>'+esc(x.name)+' · '+esc(uname(x.unit))+'</span><b>'+esc(x.status)+'</b></div>'}).join('')||'<p>No enquiries yet.</p>';
+  var c={};ENQ.forEach(function(x){var k=wa(x.phone);c[k]=c[k]||{x:x,n:0};c[k].n++});
+  $('ocust').innerHTML=Object.keys(c).map(function(k){var x=c[k].x;return '<div class="bl2 gl"><span><b>'+esc(x.name)+'</b><br><small>'+esc(x.phone)+' · '+esc(x.email)+'<br>'+esc(x.address||'')+'</small></span><b>'+c[k].n+' enquiry(s)</b></div>'}).join('')||'<p>No customers yet.</p>';
+}
+$('oenq').addEventListener('click',function(e){
+  var t=e.target,id=t.dataset.id;if(!id||!AD)return;var st=t.dataset.en,x=ENQ.filter(function(q){return q.id===id})[0];
+  if(!st){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to delete';return}DB.setEnquiry(id,null).catch(function(){toast('Could not delete.')});return}
+  if(st!=='confirmed'){DB.setEnquiry(id,st);return}
+  if(!x.from||!x.to||!free(expand(AD),x.from,x.to)){toast('Those dates are already booked or blocked. Check the Availability tab.');return}
+  t.disabled=true;var b={id:'b'+id,type:x.unit,from:x.from,to:x.to};AD.bookings.push(b);
+  DB.save({blocked:AD.blocked,bookings:AD.bookings,units:AD.units}).then(function(){aview();toast('Confirmed. The dates are now blocked on the website.');return DB.setEnquiry(id,'confirmed')}).catch(function(){AD.bookings.splice(AD.bookings.indexOf(b),1);t.disabled=false;toast('Could not confirm. Try again.')});
+});
+/* reviews: approve or hide */
+function renderRvAdmin(){
+  var L=$('rvadm');if(!L)return;
+  L.innerHTML=ALLRV.map(function(r){var on=DB.shown(r,CT);return '<div class="bl2 gl"><span><b style="color:#ffb400">'+stars(r.rating)+'</b> '+esc(r.name)+' <em class="s-'+(on?'confirmed':'new')+'">'+(on?'on website':'hidden')+'</em><br><small>'+esc(r.text)+'</small></span><span class="ox"><button class="btn d" type="button" data-ap="'+esc(r.id)+'" data-v="'+(on?0:1)+'">'+(on?'Hide':'Approve')+'</button><button class="btn d" type="button" data-rdel="'+esc(r.id)+'">Delete</button></span></div>'}).join('')||'<p>No guest reviews yet.</p>';
+}
+$('rvadm').addEventListener('click',function(e){var id=e.target.dataset.ap;if(!id)return;var v=e.target.dataset.v==='1';
+  var drop=function(a){return (a||[]).filter(function(x){return x!==id})},ok=drop(CT.ok),hide=drop(CT.hide);(v?ok:hide).push(id);
+  DB.saveContent({ok:ok,hide:hide}).catch(function(){toast('Could not update the review.')})});
+/* website content */
+var SLOTS=['Compound (main)','Living room','Bedroom','Kitchen','Dining','Wall art','Bedroom 2'];
+$('oimgs').innerHTML=SLOTS.map(function(s,i){return '<label class="btn d">'+s+'<input type="file" accept="image/*" data-h="'+i+'" hidden></label>'}).join('');
+$('oimgs').addEventListener('change',function(e){var i=e.target.dataset.h,f=e.target.files[0];if(i==null||!f)return;shrink(f,function(u){if(!u){toast('Try a different photo.');return}DB.setImg('home_'+i,u).then(function(){toast('Homepage photo updated.')}).catch(function(){toast('Could not upload.')})})});
+$('orst').onclick=function(){Promise.all(SLOTS.map(function(s,i){return DB.setImg('home_'+i,null)})).then(function(){toast('Original photos restored.')})};
+$('ocsave').onclick=function(){DB.saveContent({title:$('oct').value.trim(),banner:$('ocb').value.trim(),amen:$('oca').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}).then(function(){toast('Saved. The website is updated.')}).catch(function(){toast('Could not save.')})};
+/* settings */
+$('opwb').onclick=function(){var m=$('opwm'),a=$('opw1').value,b=$('opw2').value;
+  if(!DB.live){m.textContent='Password changes work once Firebase is connected.';return}
+  if(b.length<8){m.textContent='Use at least 8 characters.';return}
+  var u=DB.auth.currentUser;u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a)).then(function(){return u.updatePassword(b)}).then(function(){m.textContent='Password changed.';$('opw1').value=$('opw2').value=''}).catch(function(){m.textContent='Could not change it. Check your current password.'})};
+function ostart(){
+  if(OWN)return;OWN=true;otab('dash');
+  if(DB.live)$('owho').textContent='Signed in as '+DB.auth.currentUser.email;
+  DB.watchEnquiries(function(a){ENQ=a;penq();ostats()},function(){$('oenq').innerHTML='<p>Publish the new rules from SETUP.md to see enquiries.</p>'});
+  DB.allReviews(function(a){ALLRV=a;renderRvAdmin()});
+  DB.watchContent(function(c){CT=c;renderRvAdmin();if(document.activeElement.id.indexOf('oc')!==0){$('oct').value=c.title||'';$('ocb').value=c.banner||'';$('oca').value=(c.amen||FAC.map(function(x){return x[1]})).join('\n')}});
+  setInterval(function(){if(location.hash==='#admin'&&(TAB==='dash'||TAB==='vis'))ostats()},60000);
+}
+var _aview=aview;aview=function(){_aview();ostart();penq();ostats()};
+if($('apn').style.display==='block'&&AD)aview();
+
+/* ===== public side: apply content, count visits ===== */
+var H1=document.querySelector('#home h1'),H1D=H1?H1.innerHTML:'',FACD=$('fg').innerHTML;
+DB.watchContent(function(c){
+  if(H1){if(c.title)H1.textContent=c.title;else H1.innerHTML=H1D}
+  var b=$('obanner');b.textContent=c.banner||'';b.hidden=!c.banner;
+  $('fg').innerHTML=c.amen&&c.amen.length?c.amen.map(function(a){var f=FAC.filter(function(x){return x[1]===a})[0];return '<div class="gl fc hov"><i>'+(f?f[0]:'✓')+'</i><h3>'+esc(a)+'</h3></div>'}).join(''):FACD;
+});
+[].forEach.call($$('.dsp img'),function(im,i){var d=im.getAttribute('src');DB.watchImg('home_'+i,function(u){im.src=u||d})});
+(function(){
+  var sid;try{sid=sessionStorage.getItem('cn_sid')}catch(e){}
+  var first=!sid;sid=sid||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('cn_sid',sid)}catch(e){}
+  function mine(){return location.hash==='#admin'||(DB.live&&DB.auth.currentUser)}
+  function hit(){if(mine())return;var p=(location.hash.slice(1)||'home').split('-')[0];if(!PN[p])p='home';DB.hit(p,first);first=false;DB.ping(sid)}
+  setTimeout(hit,1500);window.addEventListener('hashchange',hit);
+  setInterval(function(){if(!mine()&&!document.hidden)DB.ping(sid)},60000);
+})();

@@ -15,6 +15,20 @@ browser being used, so visitors will not see them.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    match /enquiries/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(['name','phone','email','address','unit','from','to','guests','total','purpose','idRef','status','at'])
+                    && request.resource.data.status == 'new' && request.resource.data.at == request.time
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow read, update, delete: if request.auth != null;
+    }
+    match /stats/{doc} {
+      allow read: if request.auth != null;
+      allow create, update: if request.resource.data.keys().hasOnly(['v','home','apartment','services','facilities','rates','availability','gallery','reviews','book','contact','unit']);
+    }
+    match /presence/{sid} {
+      allow read, delete: if request.auth != null;
+      allow create, update: if request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+    }
     match /site/{doc} {
       allow read: if true;
       allow write: if request.auth != null;

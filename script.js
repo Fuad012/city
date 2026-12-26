@@ -69,7 +69,7 @@ $('rvf').addEventListener('submit',function(e){
   DB.addReview({name:n.slice(0,60),rating:RVS,text:t.slice(0,600)}).then(function(){
     try{localStorage.setItem('cn_last_review',''+Date.now())}catch(x){}
     $('rvf').reset();RVS=0;paintStars();$('rtc').textContent='0 / 600';
-    toast('Thank you! Your review has been posted.');
+    toast('Thank you! Your review will appear once approved.');
   }).catch(function(){toast('Could not post your review. Please try again.')}).then(function(){btn.disabled=false;btn.textContent='Post Review'});
 });
 renderReviews();

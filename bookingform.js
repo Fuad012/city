@@ -117,6 +117,7 @@ function go(){
     var D={name:V('n'),phone:phone,email:V('bem'),address:V('addr'),guests:V('g'),duration:V('dur'),
       idtype:idt,idnum:V('idn')+(ref?'  [ID photo ref: '+ref+']':''),
       payment:V('pay')+(u?' ('+u.name+', '+V('dur')+(GFORM.e.purpose?'':', Purpose: '+purTxt)+')':''),mode:rv('pm'),deposit:V('dep'),confirm:rv('cf'),purpose:purTxt};
+    if(DB.addEnquiry)DB.addEnquiry({name:V('n').slice(0,80),phone:phone,email:V('bem').slice(0,100),address:V('addr').slice(0,200),unit:u?u.id:'',from:BS.a,to:BS.b,guests:V('g').slice(0,4),total:V('pay').slice(0,30),purpose:purTxt.slice(0,100),idRef:ref||''}).catch(function(err){console.warn('Enquiry not saved',err)});
     var done=function(sent){
       btn.disabled=false;btn.textContent='Submit Booking';
       if(sent){

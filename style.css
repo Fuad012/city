@@ -723,3 +723,17 @@ section{max-width:1180px}
 .tel small{display:block;color:#ffb36b;font-weight:700;font-size:.72rem}.tel b{display:block;font-size:1.02rem;margin:2px 0 8px}
 .tel span{display:flex;justify-content:center;gap:8px}.tel a{padding:5px 14px;border-radius:999px;background:#fff;color:#16134f;font-weight:700;font-size:.76rem;text-decoration:none}
 @media(max-width:700px){.gms figure{flex-basis:calc(50% - 6px)}.dsp{grid-template-columns:1fr}.arch{min-height:0;aspect-ratio:3/4}.six{gap:8px}}
+
+/* ===== v18: owner dashboard ===== */
+#obanner{margin:10px 16px;padding:10px 14px;border-radius:12px;background:#ff7a1a;color:#fff;font-weight:700;text-align:center}#obanner[hidden],.op[hidden]{display:none}
+.otop{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#090832;color:#fff;padding:14px 18px;border-radius:18px}
+#onav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#onav button{font:inherit;font-size:.82rem;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #c9ccf5;background:#fff;color:#16134f;cursor:pointer}#onav button.on{background:#2d22b8;color:#fff}
+#apn .ap{position:relative}#apn label:not(.btn){display:block;margin-bottom:10px;font-weight:700;font-size:.85rem}#apn label input:not([type=checkbox]),#apn textarea{display:block;width:100%;box-sizing:border-box}
+#ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.oc{padding:16px;border-radius:18px}.oc b{display:block;font-size:2rem;color:#2d22b8}.oc small{font-weight:800}
+.oe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:14px;border-radius:16px;margin-bottom:10px;overflow-wrap:anywhere}
+.ox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.ox .btn{padding:7px 12px;font-size:.78rem}
+#apn em{font-style:normal;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#eee;color:#333}#apn .s-new{background:#ffe2c4}#apn .s-confirmed{background:#cdf3d6}
+.ob{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:.82rem;margin-bottom:6px}.ob i{height:8px;background:#e6e8ff;border-radius:9px}.ob u{display:block;height:8px;border-radius:9px;background:#2d22b8}.osave{text-align:center}
+.op[data-p=apt]:not([hidden])~.osave{display:block}
+.otop .btn.d{background:#fff;color:#16134f}

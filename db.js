@@ -54,3 +54,29 @@ var DB=(function(){
   }
   return {live:live,load:load,save:save,auth:auth,def:def,watchImg:watchImg,setImg:setImg,uploadId:uploadId,listIds:listIds,deleteId:deleteId,watchReviews:watchReviews,addReview:addReview,deleteReview:deleteReview};
 })();
+
+/* ---- v18: enquiries, visits, live count, website content, review approval ---- */
+(function(){
+  var fs=DB.live?firebase.firestore():null,now=function(){return firebase.firestore.FieldValue.serverTimestamp()},subs={};
+  function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}(subs[k]||[]).forEach(function(f){f()});return Promise.resolve()}
+  function local(k,f){(subs[k]=subs[k]||[]).push(f);f()}
+  function rows(s){return s.docs.map(function(x){var v=x.data();v.id=x.id;v.at=v.at&&v.at.toDate?v.at.toDate():new Date();return v})}
+  DB.addEnquiry=function(e){if(fs){e.at=now();e.status='new';return fs.collection('enquiries').add(e)}var a=get('cn_enq',[]);e.id='e'+Date.now();e.at=new Date().toISOString();e.status='new';a.unshift(e);return put('cn_enq',a)};
+  DB.watchEnquiries=function(cb,err){if(fs)return fs.collection('enquiries').orderBy('at','desc').limit(500).onSnapshot(function(s){cb(rows(s))},err);local('cn_enq',function(){cb(get('cn_enq',[]).map(function(x){x.at=new Date(x.at);return x}))})};
+  DB.setEnquiry=function(id,st){if(fs){var r=fs.collection('enquiries').doc(id);return st?r.update({status:st}):r.delete()}var a=get('cn_enq',[]);a=st?a.map(function(x){if(x.id===id)x.status=st;return x}):a.filter(function(x){return x.id!==id});return put('cn_enq',a)};
+  DB.today=function(){return ds(new Date())};
+  DB.hit=function(page,visit){var ids=['total','day_'+DB.today()];
+    if(fs){var u={};u[page]=firebase.firestore.FieldValue.increment(1);if(visit)u.v=firebase.firestore.FieldValue.increment(1);ids.forEach(function(i){fs.doc('stats/'+i).set(u,{merge:true}).catch(function(){})});return}
+    var s=get('cn_stats',{});ids.forEach(function(i){var d=s[i]=s[i]||{};d[page]=(d[page]||0)+1;if(visit)d.v=(d.v||0)+1});put('cn_stats',s)};
+  DB.stats=function(ids){if(fs)return Promise.all(ids.map(function(i){return fs.doc('stats/'+i).get().then(function(d){return d.data()||{}})}));var s=get('cn_stats',{});return Promise.resolve(ids.map(function(i){return s[i]||{}}))};
+  DB.ping=function(sid){if(fs)fs.doc('presence/'+sid).set({at:now()}).catch(function(){})};
+  DB.live_count=function(){if(!fs)return Promise.resolve(1);return fs.collection('presence').where('at','>',new Date(Date.now()-150000)).get().then(function(s){return s.size})};
+  DB.watchContent=function(cb){if(fs)return fs.doc('site/content').onSnapshot(function(d){cb(d.data()||{})},function(){cb({})});local('cn_content',function(){cb(get('cn_content',{}))})};
+  DB.saveContent=function(o){if(fs)return fs.doc('site/content').set(o,{merge:true});var c=get('cn_content',{});for(var k in o)c[k]=o[k];return put('cn_content',c)};
+  /* reviews posted from 27 Dec 2026 wait for the owner's approval */
+  var CUT=new Date('2026-12-27T00:00:00+01:00');
+  DB.shown=function(r,c){return (c.hide||[]).indexOf(r.id)<0&&((c.ok||[]).indexOf(r.id)>-1||r.at<CUT)};
+  DB.allReviews=DB.watchReviews;
+  DB.watchReviews=function(cb){var a=[],c={};function out(){cb(a.filter(function(r){return DB.shown(r,c)}))}DB.allReviews(function(x){a=x;out()});DB.watchContent(function(x){c=x;out()})};
+})();
