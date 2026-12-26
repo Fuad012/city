@@ -16,7 +16,7 @@ var FPH=[["Games Lounge",P(9),"Snooker, table tennis, chess & Jenga"],["Fitness 
 $('fph').innerHTML=FPH.map(function(x){return '<div class="gl pc hov rv"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><div class="x"><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div></div>'}).join('');
 $('fg').innerHTML=FAC.map(function(x){return '<div class="gl fc hov rv"><i>'+x[0]+'</i><h3>'+x[1]+'</h3></div>'}).join('');
 /* gallery */
-var EXTRA={living:['ship','wallart'],kit:['kitchen-bar','laundry'],fun:['tabletennis','ps5','chess','ludo','snakes','treadmill'],out:['walkway','parking']};
+var EXTRA={living:['ship','wallart'],kit:['kitchen-bar','laundry'],fun:['ps5','chess','ludo','snakes','treadmill'],out:['walkway','parking']};
 var GAL=[];CATS.forEach(function(c){(EXTRA[c[0]]||[]).forEach(function(n){GAL.push(['images/n-'+n+'.jpg',c[0]])});c[2].forEach(function(n){GAL.push([P(n),c[0]])})});
 for(var e=1;e<=7;e++)if(e!==4)GAL.push(['images/e'+e+'.jpg','ev']);
 var FL=[['all','All']].concat(CATS.map(function(c){return [c[0],c[1]]})).concat([['ev','Events']]);
@@ -214,3 +214,7 @@ $('explore').addEventListener('click',function(e){e.preventDefault();var l=$('li
 /* home: one tour plays at a time, and "View more" opens the matching gallery tab */
 document.querySelectorAll('.tours video').forEach(function(v){v.addEventListener('play',function(){document.querySelectorAll('.tours video').forEach(function(o){if(o!==v)o.pause()})})});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-gf]');if(!a)return;var b=document.querySelector('#fl [data-f="'+a.dataset.gf+'"]');if(b)b.click()});
+
+/* big centred play button on each tour; native controls appear once it plays */
+document.querySelectorAll('.tours video').forEach(function(v){v.controls=false;var b=document.createElement('button');b.type='button';b.className='pl';b.setAttribute('aria-label','Play '+v.getAttribute('aria-label'));v.parentNode.appendChild(b);
+b.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){v.controls=true;b.hidden=true})});
