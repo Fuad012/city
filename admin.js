@@ -1,6 +1,6 @@
 /* Owner panel (route #admin). Live mode: Firebase login. Demo mode: password "citynest", saves in this browser only. */
 var AD=null,ACAL=null;
-function ashow(on){$('an').style.display=on?'none':'block';$('apn').style.display=on?'block':'none'}
+function ashow(on){document.body.classList.toggle('adm',on&&location.hash==='#admin');$('an').style.display=on?'none':'block';$('apn').style.display=on?'block':'none'}
 function ucur(u){return AD.img[u.id]!==undefined?(AD.img[u.id]||UIMG[u.id]):(IMGOV[u.id]||UIMG[u.id])}
 function arows(){
   $('arows').innerHTML=AD.units.map(function(u,i){
@@ -108,17 +108,21 @@ $('rvadm').addEventListener('click',function(e){
 /* ===== v18: owner dashboard ===== */
 var ENQ=[],CT={},ALLRV=[],OWN=false,TAB='dash';
 function $$(s){return document.querySelectorAll(s)}
-function otab(t){TAB=t;document.querySelector('.osave').hidden=!(t==='apt'||t==='cal');$$('#apn .op').forEach(function(p){p.hidden=p.dataset.p!==t});$$('#onav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+function otab(t){TAB=t;$('otitle').textContent=document.querySelector('#onav [data-t='+t+'] span').textContent;$('oside').classList.remove('open');window.scrollTo(0,0);document.querySelector('.osave').hidden=!(t==='apt'||t==='cal');$$('#apn .op').forEach(function(p){p.hidden=p.dataset.p!==t});$$('#onav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
   if(t==='dash'||t==='stats'||t==='vis')ostats()}
 $('onav').addEventListener('click',function(e){var t=e.target.closest('button');if(t)otab(t.dataset.t)});
-function card(n,l,s){return '<div class="oc gl"><small>'+l+'</small><b>'+n+'</b><span>'+s+'</span></div>'}
+function card(n,l,s,c){return '<div class="oc '+c+'"><small>'+l+'</small><b>'+n+'</b><span>'+s+'</span></div>'}
 var PN={home:'Home',apartment:'Apartments',services:'Services',facilities:'Facilities',rates:'Rates',availability:'Availability',gallery:'Gallery',reviews:'Reviews',book:'Booking form',contact:'Contact',unit:'Apartment details'};
 function bars(o){var k=Object.keys(o).sort(function(a,b){return o[b]-o[a]}),m=o[k[0]]||1;return k.length?k.map(function(x){return '<div class="ob"><span>'+esc(x)+'</span><i><u style="width:'+Math.round(o[x]/m*100)+'%"></u></i><b>'+o[x]+'</b></div>'}).join(''):'<p>Nothing recorded yet.</p>'}
 function ostats(){
   if(!OWN)return;var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()-i);days.push(ds(d))}
   Promise.all([DB.stats(['total'].concat(days.map(function(d){return 'day_'+d}))),DB.live_count()]).then(function(r){
     var t=r[0][0],avail=AD?AD.units.filter(function(u){return u.available}).length:0,nw=ENQ.filter(function(x){return x.status==='new'}).length;
-    $('ocards').innerHTML=card(r[1],'Website visitors','Live count')+card(t.v||0,'Total visits','All-time')+card(ENQ.length,'Booking enquiries',nw+' new')+card(avail,'Available apartments','Current');
+    var val=ENQ.filter(function(x){return x.status==='confirmed'}).reduce(function(s,x){return s+(+String(x.total).split('(')[0].replace(/[^0-9]/g,'')||0)},0);
+    $('ocards').innerHTML=card(r[1],'Website visitors','Live now','c1')+card(t.v||0,'Total visits','All-time','c2')+card(ENQ.length,'Booking enquiries',nw+' new','c3')+card(avail,'Available apartments','Current','c4')+card('₦'+val.toLocaleString('en-NG'),'Confirmed booking value','Quoted totals, not payments','c5');
+    var cols=days.map(function(d,i){return [d,r[0][i+1].v||0]}).reverse(),mx=Math.max.apply(null,cols.map(function(c){return c[1]}).concat(1));
+    $('ochart').innerHTML=cols.map(function(c){return '<div title="'+c[0]+': '+c[1]+'"><em>'+(c[1]||'')+'</em><i style="height:'+Math.round(c[1]/mx*100)+'%"></i><small>'+c[0].slice(8)+'</small></div>'}).join('');
+    var by={};(AD?AD.units:[]).forEach(function(u){by[u.name]=0});ENQ.forEach(function(x){var n=uname(x.unit)||'Not chosen';by[n]=(by[n]||0)+1});$('oapt').innerHTML=bars(by);
     var pg={};Object.keys(PN).forEach(function(k){if(t[k])pg[PN[k]]=t[k]});
     var dv={},de={};days.forEach(function(d,i){var v=r[0][i+1].v||0;if(v)dv[d]=v;var n=ENQ.filter(function(x){return ds(x.at)===d}).length;if(n)de[d]=n});
     $('opages').innerHTML=bars(pg);$('oenqd').innerHTML=bars(de);
@@ -132,7 +136,7 @@ function enqRow(x){return '<div class="oe gl"><div><b>'+esc(x.name)+'</b> <em cl
   (x.status!=='confirmed'?'<button class="btn" data-en="confirmed" data-id="'+esc(x.id)+'">Confirm and block dates</button>':'')+(x.status==='new'?'<button class="btn d" data-en="declined" data-id="'+esc(x.id)+'">Decline</button>':'')+'<a class="btn d" target="_blank" rel="noopener" href="https://wa.me/'+wa(x.phone)+'">WhatsApp</a><button class="btn d" data-en="" data-id="'+esc(x.id)+'">Delete</button></div></div>'}
 function penq(){
   $('oenq').innerHTML=ENQ.length?ENQ.map(enqRow).join(''):'<p>No booking enquiries yet.</p>';
-  $('orecent').innerHTML=ENQ.slice(0,3).map(function(x){return '<div class="bl2 gl"><span>'+esc(x.name)+' · '+esc(uname(x.unit))+'</span><b>'+esc(x.status)+'</b></div>'}).join('')||'<p>No enquiries yet.</p>';
+  $('orecent').innerHTML=ENQ.length?'<table><tr><th>Guest</th><th>Apartment</th><th>Stay</th><th>Total</th><th>Status</th></tr>'+ENQ.slice(0,5).map(function(x){return '<tr><td>'+esc(x.name)+'<br><small>'+esc(x.phone)+'</small></td><td>'+esc(uname(x.unit))+'</td><td>'+esc(x.from)+' → '+esc(x.to)+'</td><td>'+esc(String(x.total).split('(')[0])+'</td><td><em class="s-'+esc(x.status)+'">'+esc(x.status)+'</em></td></tr>'}).join('')+'</table>':'<p>No enquiries yet. New booking requests will show here.</p>';
   var c={};ENQ.forEach(function(x){var k=wa(x.phone);c[k]=c[k]||{x:x,n:0};c[k].n++});
   $('ocust').innerHTML=Object.keys(c).map(function(k){var x=c[k].x;return '<div class="bl2 gl"><span><b>'+esc(x.name)+'</b><br><small>'+esc(x.phone)+' · '+esc(x.email)+'<br>'+esc(x.address||'')+'</small></span><b>'+c[k].n+' enquiry(s)</b></div>'}).join('')||'<p>No customers yet.</p>';
 }
@@ -190,3 +194,8 @@ DB.watchContent(function(c){
   setTimeout(hit,1500);window.addEventListener('hashchange',hit);
   setInterval(function(){if(!mine()&&!document.hidden)DB.ping(sid)},60000);
 })();
+
+$('omenu').onclick=function(e){e.stopPropagation();$('oside').classList.toggle('open')};
+document.addEventListener('click',function(e){if(!e.target.closest('#oside'))$('oside').classList.remove('open')});
+$('onew').onclick=function(){otab('apt');$('aadd').click()};
+window.addEventListener('hashchange',function(){document.body.classList.toggle('adm',location.hash==='#admin'&&$('apn').style.display==='block')});
