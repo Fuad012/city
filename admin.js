@@ -23,7 +23,7 @@ function bls(){
     var u=AD.units.filter(function(x){return x.id==b.type})[0]||{name:b.type,rooms:1};
     var r=u.rooms||1;
     return '<div class="bl2 gl"><span style="position:relative">'+esc(u.name)+' · '+esc(b.from)+' → '+esc(b.to)+'<br><small style="color:var(--mu)">'+r+' room'+(r>1?'s':'')+' booked, '+(3-r)+' locked</small></span><button class="btn d" data-bx="'+i+'" style="padding:8px 14px">Remove</button></div>';
-  }).join(''):'<p style="color:var(--mu);margin:0">No bookings added yet.</p>';
+  }).join(''):'<p style="color:var(--mu);margin:0">No apartment dates blocked yet.</p>';
 }
 function aview(){ACAL.render();arows();bls()}
 function astart(){
