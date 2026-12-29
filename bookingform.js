@@ -27,6 +27,7 @@ function bupdate(){
 function bfSet(a,b,uid){BS={a:a,b:b};if(uid&&unit(uid))$('u').value=uid;bupdate()}
 function bfTotal(){
   if(!BS||!$('pay'))return;
+  setDep();
   var u=unit($('u').value);
   if(u&&u.price&&BS.a&&BS.b){var n=nts(BS.a,BS.b);$('pay').value=money(n*u.price);$('paynote').textContent=u.name+' × '+n+' night(s) at '+money(u.price)+' per night'}
   else{$('pay').value='';$('paynote').textContent='Choose your dates to see the total.'}
@@ -100,6 +101,7 @@ function prep(f){
 }
 $('f').addEventListener('submit',function(e){
   e.preventDefault();
+  setDep();
   var E=validate(),first=null;
   ['n','p','em','addr','g','dates','idt','idn','idf','pur','pay','pm','dep','cf','dt'].forEach(function(k){
     var f=$('fl_'+k);if(!f)return;
@@ -144,6 +146,8 @@ function go(){
       btn.disabled=false;btn.textContent='Submit Booking';toast('Could not submit. Please check your connection and try again.')});
   });
 }
+/* the deposit always follows the chosen apartment; guests cannot edit it */
+function setDep(x){var v=money(ucaution(x||unit($('u').value)));$('dep').value=v;var n=$('fl_dep').querySelector('small');n.textContent='Refundable caution fee: '+v+'. Set by City Nest.'}
 function resetForm(){
-  $('f').reset();BS={a:null,b:null};bupdate();$('dt').value=ds(new Date());$('dep').value='₦50,000';$('ido').style.display='none';$('puro').style.display='none';
+  $('f').reset();BS={a:null,b:null};bupdate();$('dt').value=ds(new Date());setDep();$('ido').style.display='none';$('puro').style.display='none';
 }

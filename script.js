@@ -125,7 +125,7 @@ function ufacts(u){
   if(+u.guests>0)o+='<li>'+ico('guest')+'Up to '+u.guests+' guests</li>';
   return o;
 }
-function ucaution(u){return +u.caution>0?+u.caution:CAUTION}
+function ucaution(u){var c=+(u&&u.caution)||0;if(u&&u.id==='studio')return c>0&&c!==CAUTION?c:20000;return c>0?c:CAUTION}
 function urating(u){var r=+u.rating;if(!(r>0&&r<=5))return '';return '<div class="uc-rt"><span class="s" aria-hidden="true">'+starsvg(Math.round(r))+'</span>'+r.toFixed(1)+(+u.reviews>0?' <small>('+u.reviews+' review'+(u.reviews>1?'s':'')+')</small>':'')+'</div>'}
 function ucard(u,full){
   var href='#unit-'+esc(u.id),d=u.desc||UDESC[u.id]||'';
